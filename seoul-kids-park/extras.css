@@ -97,3 +97,68 @@ body.capturing #rideInfo{display:none!important}
 #stopCard span{color:#dcf3be;margin-left:13px;padding-left:13px;border-left:1px solid #ffffff47}
 body.capturing #stopCard{display:none!important}
 @media(max-width:920px){#stopCard{bottom:150px}}
+/* Discovery and contextual actions */
+#panel,#places{width:min(322px,94vw);display:block;max-height:calc(100dvh - 202px);z-index:6;scrollbar-width:thin;overscroll-behavior:contain;box-shadow:0 9px 34px #102f2926,0 2px 5px #102f2912;backdrop-filter:blur(17px);color:#1b392f;border:1px solid #fff9;border-radius:22px;padding:11px;letter-spacing:-.025em}
+#tour[aria-expanded=true]{background:#17473a;color:white}
+#tour[aria-expanded=true] svg{stroke:#d2eda9}
+#panel .guideTop{display:flex;align-items:center;justify-content:space-between;padding:0 1px 5px 7px}
+#panel h2{font-size:17px;margin:0;letter-spacing:-.05em}
+#panel .dismiss{width:30px;height:30px;font:400 22px system-ui;justify-content:center;color:#587069;background:#eaf0e8;padding:0}
+#panel button:hover,#places button:hover{background:#e8efe3}
+#panel button:focus-visible,#sceneActions button:focus-visible{outline:2px solid #267259;outline-offset:-2px}
+#panel #picks button{height:auto;width:100%;gap:11px;padding:9px 6px;text-align:left;border-radius:13px;letter-spacing:-.035em}
+#picks svg{width:65px;height:47px;overflow:hidden;border-radius:11px;stroke:none;fill:none;flex:none}
+#picks span{flex:1}
+#panel b,#panel em{display:block}
+#panel b{font-size:14px;font-weight:720}
+#panel em{font-size:12px;font-weight:480;color:#52675e;font-style:normal;line-height:1.44;margin-top:4px}
+#picks button:after{content:'';height:6px;width:6px;border:solid #648279;border-width:1.6px 1.6px 0 0;transform:rotate(45deg);margin-right:4px}
+#panel #moreFun{background:#e9f2df;color:#24563e;font-size:13px;width:100%;justify-content:center;gap:9px;height:36px;margin-top:6px;border-radius:13px}
+#panel #moreFun:after{content:'＋';font-size:15px}
+#panel.expanded #moreFun:after{content:'↑'}
+#panel #moreFun:hover{background:#dbecc7}
+#allFun,#places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+#panel h3,#places h3{font-size:12px;grid-column:1/-1;margin:8px 6px 1px;color:#45715b;letter-spacing:-.02em;padding-top:6px;border-top:1px solid #dfe8d9}
+#places h3:first-child{border:0;margin-top:0}
+#panel #allFun button,#places button{display:block;text-align:left;height:auto;min-height:38px;padding:8px;border-radius:11px;letter-spacing:-.04em;white-space:normal;font-size:13px}
+#panel #allFun em{font-size:11.5px;word-break:keep-all}
+#panel #allFun .offRide{font-size:12px}
+#sceneActions{display:flex;align-items:center;gap:6px;background:#103c35ed;color:white;position:absolute;left:50%;bottom:102px;transform:translateX(-50%);z-index:1;border-radius:25px;padding:5px;max-width:95vw;white-space:nowrap;box-shadow:0 5px 20px #102f2926}
+#sceneActions span{font-size:13px;padding:0 8px 0 12px}
+#sceneActions button{color:#173d32;background:#fffdf3;height:35px;font-size:13px;padding:0 14px}
+#sceneActions button:hover{background:#deefc9}
+#sceneActions button:last-child{background:#d6efa9}
+body.capturing #sceneActions,body:has(#panel:not([hidden]),#places:not([hidden]),#runner:not([hidden])) #sceneActions{display:none}
+body:has(#rideInfo:not([hidden])) #sceneActions{bottom:162px}
+@media(max-width:920px){#sceneActions{bottom:158px}body:has(#rideInfo:not([hidden])) #sceneActions{bottom:221px}}
+@media(max-width:700px){
+ #panel,#places{top:auto;left:3%;bottom:135px;max-height:calc(100dvh - 308px);width:min(350px,94vw);padding:9px}
+ #panel:not(.expanded){width:min(315px,82vw)}
+ #panel:not(.expanded) #picks{display:flex}
+ #panel:not(.expanded) #picks button{flex-direction:column;padding:4px 0;gap:5px;flex:1;justify-content:center}
+ #picks em,#picks button:after{display:none}
+ #panel #picks b{font-size:12px}
+ #picks svg{width:60px;height:43px}
+ #panel h2{font-size:15px}
+ #panel #moreFun{height:32px;margin-top:5px}
+ #sceneActions{bottom:142px;max-width:87vw;flex-wrap:wrap;justify-content:center;border-radius:20px}
+ #sceneActions span{width:100%;text-align:center;padding:4px 2px 0;font-size:12px}
+ #sceneActions button{padding:0 11px;font-size:12px}
+ body:has(#joystick:not([hidden])) #sceneActions{display:none}
+ #pondHint{font-size:0;gap:5px;padding-left:5px}
+ #pondHint span{font-size:11.5px;border:0;padding-left:3px}
+ #bridge{font-size:12px;padding:0 9px}
+}
+@media(max-height:620px){
+ #panel,#places{top:72px;bottom:auto;left:2%;max-height:calc(100dvh - 145px)}
+ #sceneActions{bottom:79px}
+ body:has(#rideInfo:not([hidden])) #sceneActions{bottom:136px}
+}
+#panel #picks strong{display:none}
+@media(max-width:700px){
+ #panel #picks strong{display:block;color:#54695d;letter-spacing:-.055em;font-size:10.5px;font-weight:480;margin-top:2px;text-align:center}
+ #panel #picks span{text-align:center}
+ #panel #picks em{display:none}
+}
+@media(max-width:365px){#panel #picks svg{width:54px;height:39px}#panel #picks strong{font-size:10px}}
+@media(min-width:701px) and (max-width:1030px){#panel,#places{top:166px;max-height:calc(100dvh - 257px)}}

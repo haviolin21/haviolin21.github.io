@@ -1,3 +1,4 @@
+import {guide} from './guide.js'
 import {daylight,seasonDates,streetLife,departures,fountain} from './day.js'
 import {createTraffic} from './traffic.js?v=day1'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
@@ -820,9 +821,16 @@ delete $('#msg').dataset.rest;concert(false);$('#pondHint').hidden=true;document
 document.body.classList.toggle('closeup',view!==0&&view!==7)
 cam.fov=20;cam.updateProjectionMatrix();mode=-1;orbit.enabled=true;observed=null
 for(let id of ['#runner','#stats','#panel','#msg','#places','#env','#joystick'])$(id).hidden=true
-$('#tour').innerHTML=icon('산책')+'공원 산책';stick=[0,0];keys.clear();drag=null;pad.firstElementChild.style.transform='none'}
+$('#tour').innerHTML=icon('산책')+'즐길 거리';stick=[0,0];keys.clear();drag=null;pad.firstElementChild.style.transform='none'}
 let nav=buttons('nav','전경 정문 음악분수 동물원 놀이동산 팔각당 식물원 위에서',i=>{quit();go(i)})
-buttons('#places','서울상상나라 꿈마루 숲속의무대 생태연못 후문 어린이대공원역 아차산역 세종대학교 정문정류장',i=>{quit();go(i+8)})
+function visit(i){quit();go(i)}
+for(let [title,items] of [
+ ['공원 안',[[11,'생태연못'],[3,'동물원'],[2,'음악분수'],[4,'놀이동산'],[5,'팔각당'],[6,'식물원'],[8,'서울상상나라'],[9,'꿈마루'],[10,'숲속의무대']]],
+ ['출입구와 주변',[[1,'정문'],[12,'후문'],[13,'어린이대공원역'],[14,'아차산역'],[16,'정문 정류장'],[15,'세종대학교']]]
+]){
+ let h=document.createElement('h3');h.textContent=title;$('#places').append(h)
+ for(let [i,name] of items){let b=document.createElement('button');b.textContent=name;b.onclick=()=>visit(i);$('#places').append(b)}
+}
 $('#explore').onclick=()=>popup('#places')
 function size(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);wet.width=innerWidth;wet.height=innerHeight;if(mode<0&&!photo)go(view,true)}
 size();window.onresize=size
@@ -837,16 +845,20 @@ if(rides.includes(i)&&!operates(hours,minutes,weather,i)){quit();go(4);return}
 quit();move=null;elapsed=0;mode=i;document.body.classList.add('closeup')
 cam.fov=[53,70,78,66,20,70,78,73,20,79,68,72][i];cam.updateProjectionMatrix()
 orbit.enabled=i===4||i===8
-$('#tour').textContent='✕ 종료';$('#msg').hidden=false;$('#msg').textContent=tours[i];mark(nav,-1)
-if(i===4||i===8){go(3);found.clear();if(i===4)hunt();else $('#msg').textContent='관찰할 동물을 눌러 보세요'}
+$('#tour').textContent='✕ 종료';$('#msg').hidden=false;$('#msg').textContent=({0:'하늘 산책 · 산책로를 따라 공원을 한 바퀴 둘러보세요',1:'아이의 시선 · 낮은 눈높이로 걸어요',4:'동물을 눌러 찾아보세요'})[i]||tours[i];mark(nav,-1)
+if(i===4||i===8){go(3);found.clear();if(i===4)hunt();else $('#msg').textContent='동물을 누르면 가까이서 따라가요'}
 if(i===10){walking.set(-21.93,1.26,13.85);heading=Math.PI+.025;pitch=-.39;$('#msg').textContent='나무다리 · 끌어서 둘러보고 수면을 눌러 보세요'}
-if(i===11){heading=0;pitch=-.05;$('#msg').textContent='눈높이 산책 · 화면을 끌어 둘러보기'}
+if(i===11){heading=0;pitch=-.05;$('#msg').textContent='자동으로 걸어요 · 화면을 끌어 둘러보세요'}
 if(i===5){walking.set(-46,.68,2);heading=1.82;pitch=0;pad.hidden=false;$('#msg').textContent='WASD 또는 조이스틱으로 이동 · 화면을 끌어 둘러보기'}
 if(i===3){runMeters=runSeconds=0;document.body.classList.add('running');$('#stats').hidden=false;$('#msg').hidden=true;showRun()}
 
 if(paused)$('#pause').click()}
 const rideButtons=new Map()
-for(let i of [0,11,10,5,1,3,8,4,2,6,7,9]){let b=document.createElement('button');b.textContent=tours[i];if(rides.includes(i))rideButtons.set(i,b);b.onclick=i===3?openPace:()=>enter(i);$('#panel').append(b)}
+const hints=guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,
+ clockToZoo:()=>{minutes=600;lighting();fauna();zooSchedule()},
+ photo:()=>$('#save').click(),lap:()=>{visit(0);if(!lap)$('#lap').click();popup('#env')},env:()=>popup('#env')})
+$('#tour').setAttribute('aria-controls','panel')
+$('#explore').setAttribute('aria-controls','places')
 $('#bridge').onclick=()=>enter(10)
 function clock(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 const pace=$('#pace'),len=runLength/1000
@@ -878,9 +890,9 @@ let dot=$('#stats circle'),loc=loop.getPointAt(runMeters/runLength%1)
 dot.setAttribute('cx',loc.x);dot.setAttribute('cy',loc.z)
 let action=paused?'재생':'정지'
 if($('#runPause').dataset.action!==action){$('#runPause').innerHTML=icon(action);$('#runPause').dataset.action=action;$('#runPause').setAttribute('aria-label',paused?'러닝 재개':'러닝 일시정지')}}
-function hunt(){$('#msg').textContent=found.size===6?'여섯 동물을 모두 찾았어요!':animalNames.filter((a,i)=>!found.has(i)).join(' · ')+' 찾기  '+found.size+'/6'}
+function hunt(){$('#msg').textContent=found.size===6?'여섯 동물을 모두 찾았어요!':animalNames.filter((a,i)=>!found.has(i)).join(' · ')+' · 눌러서 찾기 '+found.size+'/6'}
 let down
-r.domElement.onpointerdown=e=>{down=[e.clientX,e.clientY];if([5,10,11].includes(mode)){r.domElement.setPointerCapture(e.pointerId);drag=down}}
+r.domElement.onpointerdown=e=>{for(const id of ['#panel','#places','#env'])$(id).hidden=true;down=[e.clientX,e.clientY];if([5,10,11].includes(mode)){r.domElement.setPointerCapture(e.pointerId);drag=down}}
 r.domElement.onpointermove=e=>{if([5,10,11].includes(mode)&&drag){heading-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.004,-.94,.94);drag=[e.clientX,e.clientY]}}
 r.domElement.onpointercancel=()=>drag=null
 r.domElement.onpointerup=e=>{
@@ -898,6 +910,9 @@ let d=Math.hypot((v.x+1)*innerWidth/2-e.clientX,(1-v.y)*innerHeight/2-e.clientY)
 if(v.z<1&&d<min&&d<Math.max(22,innerHeight/cam.position.distanceTo(p.position)*4)){min=d;best=i}})
 if(best<0)return
 if(mode===4){found.add(best);hunt();return}
+observe(best)}
+function observe(best){
+if(!zooOpen()||!beasts[best].p.visible)return
 if(mode!==8)enter(8)
 observed=beasts[best];observing=best
 let dest=observed.p.position.clone();dest.y+=.62
@@ -907,7 +922,7 @@ function joystick(e){let b=pad.getBoundingClientRect(),x=(e.clientX-b.x-b.width/
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);joystick(e)}
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))joystick(e)}
 pad.onlostpointercapture=()=>{stick=[0,0];pad.firstElementChild.style.transform='none'}
-window.onkeydown=e=>{if(e.code==='Escape'){if(photo)exitPhoto();else{quit();go(view)}}if(mode===5)keys.add(e.code)}
+window.onkeydown=e=>{if(e.code==='Escape'){if(photo)exitPhoto();else if(!$('#panel').hidden)$('#panel').hidden=true;else{quit();go(view)}}if(mode===5)keys.add(e.code)}
 window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear()
 function walkable(x,z){
 if(outsidePark(x,z)||Math.abs(x)>49||Math.abs(z)>32)return false
@@ -1039,7 +1054,7 @@ if(scene.userData.wetKey!==moisture||scene.userData.surface!==weather+season*10)
 }
 cars.forEach((p,i)=>{p.visible=mode!==2;let u=(ride-i*.019+1)%1;p.position.copy(rail.getPointAt(u));p.lookAt(p.position.clone().add(rail.getTangentAt(u)))})
 updateShow();nightLights[0].visible=sprayGroup.visible&&nightLights[3].visible;choreography()
-flow();fauna();zooSchedule();pond.update(dt,season,weather)
+flow();fauna();zooSchedule();hints(view,mode,observed);pond.update(dt,season,weather)
 wind.value=t*(weather===2?3:1.48)
 birds.forEach((b,i)=>{let a=t*.19+i*.076;b.visible=day&&weather!==2;b.position.set(26*sin(a)+i,8+sin(t+i)+i*.31,15*cos(a)+i);b.rotation.y=pi/2+a;b.children[1].rotation.z=sin(t*9+i)*.75;b.children[2].rotation.z=-b.children[1].rotation.z})
 people.forEach(({p,c,start,rate,legs,side},i)=>{const family=i>=84&&i<90,school=i>=90

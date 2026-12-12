@@ -4,7 +4,7 @@ import {guide} from './guide.js?v=play1'
 import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=play1'
 import {createTraffic} from './traffic.js?v=play1'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
-import {soundscape} from './soundscape.js'
+import {soundscape,zooSounds} from './soundscape.js?v=voices1'
 import {waterside} from './life.js'
 import {createPond} from './pond.js'
 import {software} from "./soft.js?v=day1"
@@ -609,28 +609,18 @@ for(let i=17;i<107;i++){
 let p=group(0,0,0,scene),c=pick([red,blue,yellow,white,ink,0xf988ab]),legs=[]
 p.scale.setScalar(i>=90?.24:.29+rand()*.135)
 let umbrella=group(0,0,0,p);umbrellas.push(umbrella);D(ink,.31,1.62,0,.045,1.75,umbrella);C(c,.31,2.46,0,2.65,.66,umbrella)
-let stroller=i%13===0&&i<90,walkingDog=i%10===7&&i<90
+let stroller=i%13===0&&i<90
 if(stroller){
  B(blue,0,.62,1,.96,.48,1.14,p);S(0xeac195,0,.91,1,.4,.42,.4,p);S(0xb6ccc5,0,1.06,.79,1,.51,.68,p)
  for(let j of [-.43,.43]){
  beam(ink,V(j,.92,.36),V(j,.27,1.34),.06,p)
  for(let k of [.67,1.34])S(ink,j,.21,k,.22,.4,.4,p)}}
-if(walkingDog){
- let dog=group(.83,0,.76,p);p.userData.dog=dog
- S(0xbc824a,0,.31,0,.32,.36,.65,dog);S(0xe1ab6e,0,.49,.26,.34,.36,.38,dog)
- S(ink,0,.46,.46,.091,.09,.08,dog)
- for(let k of [-1,1]){
- S(0x724a31,.145*k,.48,.24,.094,.26,.13,dog)
- for(let z of [-.18,.18])D(0xba855b,k*.095,.15,z,.082,.3,dog)}
- S(0xfedeb1,0,.45,-.29,.09,.39,.089,dog).rotation.x=-.53
- beam(0x664732,V(.32,.66,.12),V(.83,.43,.9),.028,p)}
 D(c,0,.91,0,.54,.63,p)
 p.userData.arms=[]
 for(let j of [-1,1]){
  let arm=group(j*.31,1.14,0,p);arm.rotation.z=j*.12
  D(c,0,-.12,0,.16,.26,arm);D(0xffbe92,0,-.37,0,.122,.3,arm)
  if(stroller)arm.rotation.x=-.99
- else if(walkingDog&&j===1)arm.rotation.x=-.24
  else p.userData.arms.push({arm,j})}
 S(0xffc398,0,1.46,0,.59,.64,.57,p);S(i>=90?yellow:i%3?0x493632:yellow,0,1.66,-.04,.66,.38,.64,p)
 for(let k of [-1,1]){
@@ -689,25 +679,37 @@ mat(0x636767).color.set(weather===2?0x384557:frost?0xc7d3d6:0x636767)
 mat(path).color.set(weather===2?0x847f78:frost?0xd5d9db:0xc8bbaa)
 
 }
-let footfalls,weather=0,lap=false,audioCtx,volume,spatial,ambience,birdTimer=0,skyColor='#d4dee3'
+let footfalls,weather=0,lap=false,audioCtx,volume,spatial,calls,ambience,birdTimer=0,skyColor='#d4dee3'
 const climates=['맑음','흐림','비','눈','안개'],wet=$('#air'),paint=wet.getContext('2d')
 let weatherBtns=buttons('#climates',climates.join(' '),i=>{weather=i;mark(weatherBtns,i);$('#climate').textContent=climates[i];document.body.dataset.weather=i;seasons[season].click();lighting()})
 mark(weatherBtns,0)
 function popup(id){let show=$(id).hidden;for(let n of ['#env','#panel','#places','#runner'])$(n).hidden=true;$(id).hidden=!show}
 $('#climate').onclick=()=>popup('#env')
 $('#lap').onclick=()=>{lap=!lap;$('#lap').classList.toggle('active',lap);$('#lap').textContent=lap?'타임랩스 종료':'하루 타임랩스';if(lap&&paused)$('#pause').click()}
+const audioToggle=$('#audioToggle')
+audioToggle.onclick=()=>$('#sound').click()
 $('#sound').onclick=async()=>{
 if(!audioCtx){
 audioCtx=new AudioContext();volume=audioCtx.createGain();volume.gain.value=0;volume.connect(audioCtx.destination);footfalls=runSound(audioCtx,volume)
 let buf=audioCtx.createBuffer(1,audioCtx.sampleRate*3,audioCtx.sampleRate),a=buf.getChannelData(0)
 for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
-let n=audioCtx.createBufferSource();n.buffer=buf;n.loop=true;ambience=audioCtx.createBiquadFilter();ambience.type='lowpass';n.connect(ambience);ambience.connect(volume);spatial=soundscape(audioCtx,n,song,volume);n.start()}
-await audioCtx.resume();let on=$('#sound').classList.toggle('active');$('#sound').textContent=on?'환경음 켜짐':'환경음 꺼짐';spatial.enable(on);$('#stepsAudio').textContent=on?'환경음 켜짐':'환경음 꺼짐';$('#stepsAudio').setAttribute('aria-pressed',on);$('#sound').setAttribute('aria-pressed',on);volume.gain.setTargetAtTime(on?.081:0,audioCtx.currentTime,.2)}
+let n=audioCtx.createBufferSource();n.buffer=buf;n.loop=true;ambience=audioCtx.createBiquadFilter();ambience.type='lowpass';n.connect(ambience);ambience.connect(volume);spatial=soundscape(audioCtx,n,song,volume);calls=zooSounds(audioCtx,volume,beasts);n.start()}
+await audioCtx.resume()
+const on=$('#sound').classList.toggle('active')
+for(const b of [$('#sound'),$('#stepsAudio'),audioToggle])b.setAttribute('aria-pressed',on)
+$('#sound').textContent=$('#stepsAudio').textContent=on?'환경음 켜짐':'환경음 꺼짐'
+audioToggle.querySelector('span').textContent=on?'소리 끄기':'소리 켜기'
+spatial.enable(on)
+if(!on)calls.quiet()
+volume.gain.setTargetAtTime(on ? .081 : 0,audioCtx.currentTime,on ? .18 : .035)
+}
 let specks=Array.from({length:800},()=>[rand(),rand(),rand()])
 function climateFrame(){
 if(audioCtx){let now=audioCtx.currentTime
 const listener=mode===0?walk.getPointAt(Math.min(.999,elapsed/70)):orbit.enabled?orbit.target:cam.position
-spatial.update(listener,V(1,0,0).applyQuaternion(cam.quaternion),t,player.hidden&&showMusic,paused,song.muted?0:+gain.value/100,weather)
+const right=V(1,0,0).applyQuaternion(cam.quaternion)
+calls.update(listener,right,zooOpen()&&!paused&&!tabHidden&&mode!==12&&(view===3||!orbit.enabled||cam.position.distanceTo(listener)<245)&&$('#sound').classList.contains('active'),observed)
+spatial.update(listener,right,t,player.hidden&&showMusic,paused,song.muted?0:+gain.value/100,weather)
 ambience.frequency.setTargetAtTime(weather===2?4200:!player.hidden?2200:460+160*sin(t*.78),now,.12)
 if(mode===3&&!paused&&!tabHidden&&$('#sound').classList.contains('active')){
  const u=runMeters/runLength%1
@@ -929,6 +931,7 @@ function tickRun(){
 document.addEventListener('visibilitychange',()=>{
  if(mode===3)tickRun()
  tabHidden=document.hidden
+ if(tabHidden)calls?.quiet()
 })
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const course=loop.getSpacedPoints(120).map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+p.z.toFixed(2)).join('')+'Z'
@@ -1178,7 +1181,7 @@ let stride=sin((walker.progress*c.getLength()+sprint)*metresPerUnit*pi/(jog?1.07
 legs[0].rotation.x=stride;legs[1].rotation.x=-stride
 p.position.y+=.024*Math.abs(stride)
 for(let {arm,j} of p.userData.arms)arm.rotation.x=-j*stride*.8
-if(p.userData.dog){let dog=p.userData.dog;dog.position.y=.046*Math.abs(sin(t*10));dog.children.at(-1).rotation.z=.72*sin(t*9)}})
+})
 if(snow.visible){for(let i=0;i<pos.length;i+=3){pos[i]+=dt*sin(t+i)*.68;pos[i+1]-=dt*1.56;if(pos[i+1]<0)pos[i+1]=18}flakes.attributes.position.needsUpdate=true}
 if(move){let f=T.MathUtils.smoothstep((now-move.start)/1300,0,1);cam.position.lerpVectors(move.from,move.eye,f);orbit.target.lerpVectors(move.old,move.dest,f);if(f===1)move=null}
 if(orbit.enabled){

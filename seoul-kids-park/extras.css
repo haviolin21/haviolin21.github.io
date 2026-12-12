@@ -249,3 +249,27 @@ body.running #parkMenu #tour{height:38px;padding:0 16px}
  #sceneActions,#player{bottom:150px}
  body:not(.playing) #joystick{bottom:151px}
 }
+
+#controls #audioToggle{height:46px;align-self:center;gap:7px;padding:0 15px;color:#184838;font-weight:680;letter-spacing:-.03em}
+#controls #audioToggle[aria-pressed=true]{background:#17473a;color:#fff}
+#audioToggle[aria-pressed=true] svg{stroke:#d4f2ae}
+#audioToggle[aria-pressed=false] .waves,#audioToggle[aria-pressed=true] .mute{display:none}
+#audioToggle:focus-visible{outline:3px solid #76ae56;outline-offset:2px}
+@media(min-width:701px) and (max-width:1260px){
+ #controls{display:grid;grid-template-columns:auto auto auto;justify-items:end}
+ #clock{grid-column:1/-1;grid-row:2}
+ #env{top:150px}
+}
+@media(min-width:701px) and (max-width:825px){
+ #controls{gap:5px}
+ #clock #hour{width:122px}
+ #controls #audioToggle,#controls #climate{padding:0 9px;font-size:12px}
+ #seasons button{padding:0 7px}
+}
+@media(max-width:700px){
+ #controls #audioToggle{position:absolute;top:-57px;right:0;height:42px;padding:0 12px;font-size:13px}
+}
+@media(max-width:365px){
+ #controls #audioToggle{padding:0 8px;font-size:12px;gap:3px}
+ header small{letter-spacing:.09em}
+}

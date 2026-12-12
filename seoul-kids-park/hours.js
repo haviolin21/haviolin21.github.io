@@ -7,9 +7,10 @@ const extra=new Set([
  '2027-07-19','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04',
  '2027-10-11','2027-12-27'
 ])
+export const holidayDate=date=>fixed.has(date.slice(5))||extra.has(date)
 export function schedule(date,choice='auto'){
  const weekday=new Date(date+'T00:00:00Z').getUTCDay()
- const holiday=choice==='holiday'||choice==='auto'&&(weekday===0||weekday===6||fixed.has(date.slice(5))||extra.has(date))
+ const holiday=choice==='holiday'||choice==='auto'&&(weekday===0||weekday===6||holidayDate(date))
  // The published 2026 late opening is date-specific, not a permanent summer rule.
  const special=date>='2026-07-25'&&date<='2026-08-17'
  return {holiday,start:special&&!holiday?780:600,end:special?1260:holiday?1170:1110}

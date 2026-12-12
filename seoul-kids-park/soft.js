@@ -69,7 +69,7 @@ z[off]=depth}
 function render(scene,camera){
 scene.updateMatrixWorld();camera.updateMatrixWorld();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
 light.copy(scene.children.find(o=>o.isDirectionalLight).position).normalize();level=.35+scene.children.find(o=>o.isHemisphereLight).intensity*.36
-let state=document.querySelector("#climate").textContent+vp.elements.map(a=>a.toFixed(6)).join()+'|'+document.querySelector('#seasons .active')?.textContent+Math.round(level*100)+Math.round(light.x*10)
+let state=scene.userData.lightKey+'|'+scene.userData.wetKey+'|'+document.querySelector("#climate").textContent+vp.elements.map(a=>a.toFixed(6)).join()+'|'+document.querySelector('#seasons .active')?.textContent+Math.round(level*100)+Math.round(light.x*10)
 function pass(fixed){
 scene.traverseVisible(o=>{
 if(!o.isMesh||o.material.map||!!o.userData.fixed!==fixed)return

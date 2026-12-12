@@ -86,3 +86,14 @@ body.capturing #rideInfo{display:none!important}
 @media(max-width:920px){#rideInfo{bottom:161px;gap:6px;font-size:12px}}
 @media(max-width:510px){#rideInfo{flex-direction:column;gap:4px;padding:6px 12px 10px;border-radius:18px}#rideDay{padding:5px 8px}}
 @media(max-height:620px){#rideInfo{bottom:77px;left:auto;right:5%;transform:none;font-size:11px}}
+#env #visitDate{width:154px;border:1px solid #234f4329;background:#edf2e9;padding:6px 8px;color:#234739;border-radius:12px;font:inherit;font-size:13px}
+#sunTimes{text-align:center;padding:5px 0;color:#365e55;font-size:13px}
+#player #program{padding:0 13px;color:#204435;background:#d5f1ad;font-weight:650;height:34px;font-size:13px;white-space:nowrap}
+#player:has(#musicSwitch[hidden]) :is(.equalizer,#volMute,#gain){display:none}
+#player:has(#musicSwitch[hidden]){padding-left:18px}
+#player b{white-space:nowrap}
+@media(max-width:600px){#player:has(#program:not([hidden])) :is(.equalizer,#volMute,#gain){display:none}#player:has(#program:not([hidden])){flex-wrap:wrap;justify-content:center;max-width:85%}}
+#stopCard{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);border-radius:24px;background:#103c35ec;color:#fff;font-size:13px;pointer-events:none;white-space:nowrap;padding:12px 18px;z-index:1}
+#stopCard span{color:#dcf3be;margin-left:13px;padding-left:13px;border-left:1px solid #ffffff47}
+body.capturing #stopCard{display:none!important}
+@media(max-width:920px){#stopCard{bottom:150px}}

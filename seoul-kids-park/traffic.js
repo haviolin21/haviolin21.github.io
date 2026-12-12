@@ -65,34 +65,75 @@ export function createTraffic(scene,road,parked){
  }
  const lanes=[1,-1,1,-1].map((direction,lane)=>({
   path:lane<2?road:outer,
-  direction,phase:[.047,.39,.61,.22][lane],
+  direction,phase:[.047,.70,.61,.22][lane],
   slots:Array.from({length:lane<2?32:16},(_,i)=>{
    // Distribute the first cars around the loop before filling the gaps.
    const index=i*2+lane%2
    const n=lane<2?index+Math.floor(index/2):index*3+2
-   const bus=[6,11,22,29,40,47].includes(n),taxi=n%9===1&&!bus
+   const bus=[6,7,11,19,22,29,37,40,47].includes(n),taxi=n%9===1&&!bus
    const rank=parseInt(i.toString(2).padStart(lane<2?5:4,'0').split('').reverse().join(''),2)
    const position=(rank+.19*Math.sin(n*7.91))/(lane<2?32:16)
    return {n,position,bus,taxi,suv:!taxi&&n%3===0,
     body:bus?(lane?0x40895e:0x276eab):taxi?0xe58139:palette[(n*7+Math.floor(n/5))%palette.length]}
   })
  }))
- let previous=-1,previousDay
- return function update(minutes,holiday,weather,night,dt,lap){
-  const {count,speed,parking}=demand(minutes,holiday,weather)
+ let previous=-1,previousDay,phase=0
+ return function update(minutes,holiday,weather,night,dt,lap,exitFlow=0){
+  const base=demand(minutes,holiday,weather)
+  const count=Math.min(62,base.count+Math.round(8*exitFlow)),speed=base.speed*(1-.27*exitFlow),parking=base.parking
+  phase=(phase+dt)%21
+  let dwell=0
   const lit=night||weather>=2
   const seek=lap||previous<0||previousDay!==holiday||Math.abs(minutes-previous)>8||!dt
   previous=minutes;previousDay=holiday
   bodies.count=lamps.count=0
   for(const lane of lanes){
    const dir=lane.direction,path=lane.path,length=path.getLength()
-   lane.phase=(lane.phase+dir*dt*speed*(dir>0?1:.93)/length+1)%1
+   const wrap=x=>(x+1)%1,step=dt*speed*(dir>0?1:.93)/length
+   lane.phase=wrap(lane.phase+dir*step)
+   const inner=path===road
    for(const slot of lane.slots){
-    const u=(lane.phase+slot.position+1)%1
+    const u=wrap(lane.phase+slot.position)
     const target=slot.n<count
-    // Change the fleet at the outer intersections, except on direct clock edits.
-    if(seek||slot.active===undefined||Math.abs(Math.sin(4*Math.PI*u))<.14)slot.active=target
+    if(!slot.active){
+     slot.u=u
+     // Keep spawning cars clear of pedestrians and any vehicles already queued.
+     if(inner&&phase>=9&&Math.abs(u-.894)*length<4)continue
+     if(inner&&lane.slots.some(o=>o.active&&Math.min(wrap(u-o.u),wrap(o.u-u))*length<4.1))continue
+    }
+    if(seek||slot.active===undefined||Math.abs(Math.sin(4*Math.PI*slot.u))<.14){
+     if(!target){slot.served=false;slot.dwell=0}
+     slot.active=target
+    }
     if(!slot.active)continue
+    let advance=step
+    if(inner){
+     const stop=wrap((.894-slot.u)*dir)*length
+     const gap=slot.bus?3.42:2.83
+     if(phase>=9&&stop>=gap-.001){
+      const remaining=Math.max(0,stop-gap)
+      advance=Math.min(advance,remaining/length,step*Math.min(1,.14+remaining/4))
+     }
+     if(slot.bus&&dir<0){
+      const distance=Math.abs(slot.u-.918)<.00001?0:wrap(slot.u-.918)*length
+      if(distance>6&&distance<length-6)slot.served=false
+      if(!slot.served&&distance<=advance*length+.00001&&minutes>=300&&minutes<1390){
+       advance=distance/length;slot.dwell=(slot.dwell||0)+dt
+       dwell=slot.dwell
+       if(slot.dwell>=5){slot.served=true;slot.dwell=0}
+      }
+     }
+     for(const other of lane.slots){
+      if(!other.active||other===slot||other.u===undefined)continue
+      const ahead=wrap((other.u-slot.u)*dir)*length
+      advance=Math.min(advance,Math.max(0,ahead-(other.bus?1.7:1.05)-(slot.bus?1.7:1.05)-.53)/length)
+     }
+    }
+    slot.next=wrap(slot.u+dir*advance)
+   }
+   for(const slot of lane.slots){
+    if(!slot.active)continue
+    const u=slot.u=slot.next
     const p=path.getPointAt(u),v=path.getTangentAt(u)
     model.position.copy(p);model.rotation.y=Math.atan2(dir*v.x,dir*v.z)
     model.translateX(path===road?-.925:-1.03);model.updateMatrix()
@@ -104,5 +145,6 @@ export function createTraffic(scene,road,parked){
    mesh.instanceMatrix.needsUpdate=true
    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
   }
+  return {phase,dwell}
  }
 }

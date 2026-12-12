@@ -78,13 +78,19 @@ body.capturing #pondHint{display:none!important}
 #bridge:hover{background:#d8f1db}
 @media(max-width:480px){#pondHint{font-size:0;gap:6px;padding-left:6px}#pondHint span{border:0;padding:0 5px}}
 #rideInfo{position:absolute;z-index:1;left:50%;bottom:103px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;background:#113831ed;color:#fff;border-radius:24px;box-shadow:0 5px 20px #112c2a24;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-#rideDay{font:inherit;background:#fffcef;color:#173e35;padding:8px 10px;border:none;border-radius:18px;cursor:pointer}
+#rideDay{
+ -webkit-appearance:none;appearance:none;font:inherit;color:#173e35;
+ background:#fffcef url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25 8 10.25 12 6.25' fill='none' stroke='%234e6c60' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;
+ padding:8px 33px 8px 14px;border:none;border-radius:18px;cursor:pointer;
+}
+#rideDay:focus-visible{outline:2px solid #d4f2ae;outline-offset:2px}
+@media(forced-colors:active){#rideDay{appearance:auto;background-image:none;padding-right:10px}}
 #rideState:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#ffd296}
 #rideInfo[data-open=true] #rideState:before{background:#b1eeaf}
 #panel button.offRide{font-size:12px;color:#736458}
 body.capturing #rideInfo{display:none!important}
 @media(max-width:920px){#rideInfo{bottom:161px;gap:6px;font-size:12px}}
-@media(max-width:510px){#rideInfo{flex-direction:column;gap:4px;padding:6px 12px 10px;border-radius:18px}#rideDay{padding:5px 8px}}
+@media(max-width:510px){#rideInfo{flex-direction:column;gap:4px;padding:6px 12px 10px;border-radius:18px}#rideDay{padding-block:7px}}
 @media(max-height:620px){#rideInfo{bottom:77px;left:auto;right:5%;transform:none;font-size:11px}}
 #env #visitDate{width:154px;border:1px solid #234f4329;background:#edf2e9;padding:6px 8px;color:#234739;border-radius:12px;font:inherit;font-size:13px}
 #sunTimes{text-align:center;padding:5px 0;color:#365e55;font-size:13px}

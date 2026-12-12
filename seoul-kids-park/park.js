@@ -1,6 +1,6 @@
 import {outdoors,runSound} from './outdoors.js'
 import {football} from './football.js?v=menu1'
-import {guide} from './guide.js?v=pick1'
+import {guide} from './guide.js?v=jump1'
 import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=play1'
 import {createTraffic} from './traffic.js?v=play1'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
@@ -867,14 +867,28 @@ p.scale.y=i===48?3.35+2.8*bar+1.15*pulse:i<24?2.35+1.42*round+.72*pulse:3.22-1.5
 if(performing)mist.color.setHSL(.5+.085*sin(beat*pi/12),.6,.64+.21*bar)}
 
 let view=0,move=null,mode=-1,elapsed=0,found=new Set(),ride=0
-const views=[[0,0,0,139,.645,-.46],[-42,2,1,27,.248,-1.17],[-24,.34,-5,25,.56,-.21],[14,1,11,62,.82,-.12],[29,4,-18,44,.55,.2],[12,3,-7,23,.44,-.51],[-1,1.7,8,20,.39,.31],[0,0,0,160,1.569,0],[-36,1.7,-13,23,.4,.06],[-18,1,-1,16,.4,.45],[-8,1,4,21,.55,.1],[-21.8,.08,11.22,23,.97,.32],[46,1,-17,17,.35,1.82],[-50.93,.45,2.85,24,.79,-.41],[48,1,-22,21,.48,.61],[-62,3,-4,26,.43,.17],[-51.3,.4,5.7,35,.82,-1.03],[33,.24,16,21,.86,.12]]
+const views=[[0,0,0,139,.645,-.46],[-42,2,1,27,.248,-1.17],[-24,.34,-5,25,.56,-.21],[14,1,11,62,.82,-.12],[29,4,-18,44,.55,.2],[12,3,-7,23,.44,-.51],[-1,1.7,8,20,.39,.31],[0,0,0,160,1.569,0],[-36,1.7,-13,23,.4,.06],[-18,1,-1,16,.4,.45],[-8,1,4,21,.55,.1],[-21.8,.08,11.22,23,.97,.32],[46,1,-17,17,.35,1.82],[-48.6,.88,3.9,24,.79,-.41],[48,1,-22,21,.48,.61],[-62,3,-4,26,.43,.17],[-49.6,.8,9.65,35,.82,-1.03],[33,.24,16,21,.86,.12]]
 function go(i,instant=false){
 view=i;concert(i===2);$('#pondHint').hidden=i!==11;document.body.classList.toggle("closeup",view!==0&&view!==7);mark(nav,i);let [x,y,z,d,a,b]=views[i];d*=i===17?Math.max(1.16,1.9/cam.aspect):i===0? Math.max(1.92,2.96/cam.aspect):i===7?Math.max(1.8,2.52/cam.aspect):Math.max(1.34,1.66/cam.aspect)
 let dest=V(x,y,z),eye=dest.clone().addScaledVector(V(sin(b)*cos(a),sin(a),cos(b)*cos(a)),d)
 move={from:cam.position.clone(),old:orbit.target.clone(),eye,dest,start:performance.now()-(instant?2000:0)}}
 let walking=V(-46,.73,2),heading=1.82,pitch=0,stick=[0,0],keys=new Set(),drag=null,observing=0,observed=null,photo=false
 const tours=['하늘 산책','아이의 시선','롤러코스터','러닝 모드','동물 찾기','자유 산책','바이킹','회전목마','동물 관찰','회전그네','연못 나무다리','눈높이 산책']
-const pad=$('#joystick')
+const pad=$('#joystick'),jumpButton=$('#jump')
+let jumpTime=-1
+function jump(){
+ if(jumpButton.hidden||paused||photo||jumpTime>=0)return
+ jumpTime=0
+ jumpButton.classList.add('airborne')
+}
+jumpButton.onclick=jump
+function jumpOffset(dt){
+ if(jumpTime<0)return 0
+ jumpTime+=dt
+ const u=jumpTime/.61
+ if(u>=1){jumpTime=-1;jumpButton.classList.remove('airborne');return 0}
+ return (mode===1 ? .20 : .29)*4*u*(1-u)
+}
 function join(){
  if(mode!==-1||view!==17||!day||weather===2||weather===3||photo)return
  quit();move=null;mode=12;orbit.enabled=false;view=17
@@ -887,6 +901,7 @@ function matchCamera(){
  orbit.target.set(33,.2,16);cam.lookAt(orbit.target)
 }
 function quit(){
+jumpTime=-1;jumpButton.hidden=true;jumpButton.classList.remove('airborne')
  if(mode===12)match.stop()
 delete $('#msg').dataset.rest;concert(false);$('#pondHint').hidden=true;document.body.classList.remove('running')
 
@@ -926,7 +941,7 @@ quit();$('#tour').onclick=()=>{if(mode>=0){if(rides.includes(mode)){visit(4);ret
 let runSeconds=0,runMeters=0,lastCrowdTime=0
 function enter(i){
 if(rides.includes(i)&&!operates(hours,minutes,weather,i)){quit();go(4);return}
-quit();move=null;elapsed=0;mode=i;document.body.classList.add('closeup')
+quit();move=null;elapsed=0;mode=i;jumpButton.hidden=![1,5,11].includes(i);document.body.classList.add('closeup')
 cam.fov=[53,70,78,66,20,70,78,73,20,79,68,72][i];cam.updateProjectionMatrix()
 orbit.enabled=i===4||i===8
 $('#tour').textContent='✕ 종료';$('#msg').hidden=false;$('#msg').textContent=({0:'하늘 산책 · 산책로를 따라 공원을 한 바퀴 둘러보세요',1:'아이의 시선 · 낮은 눈높이로 걸어요',4:'동물을 눌러 찾아보세요'})[i]||tours[i];mark(nav,-1)
@@ -1001,24 +1016,51 @@ dot.setAttribute('cx',loc.x);dot.setAttribute('cy',loc.z)
 let action=paused?'재생':'정지'
 if($('#runPause').dataset.action!==action){$('#runPause').innerHTML=icon(action);$('#runPause').dataset.action=action;$('#runPause').setAttribute('aria-label',paused?'러닝 재개':'러닝 일시정지')}}
 function hunt(){$('#msg').textContent=found.size===6?'여섯 동물을 모두 찾았어요!':animalNames.filter((a,i)=>!found.has(i)).join(' · ')+' · 눌러서 찾기 '+found.size+'/6'}
-let down
-r.domElement.onpointerdown=e=>{for(const id of ['#panel','#places','#env'])$(id).hidden=true;down=[e.clientX,e.clientY];if([5,10,11].includes(mode)){r.domElement.setPointerCapture(e.pointerId);drag=down}}
-r.domElement.onpointermove=e=>{if([5,10,11].includes(mode)&&drag){heading-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.004,-.94,.94);drag=[e.clientX,e.clientY]}}
-r.domElement.onpointercancel=()=>drag=null
-r.domElement.onpointerup=e=>{
-drag=null
-if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return
-if(photo){if(document.body.classList.contains('clean'))document.body.classList.remove('clean');return}
-if(mode===-1&&[0,7,17].includes(view)){
+// Pick in park coordinates so roofs and elevated tracks work from rotated views.
+const placeBounds=[]
+function addPlace(id,x,z,halfX,halfZ,top,base=0){
+ placeBounds.push({id,box:new T.Box3(V(x-halfX,base,z-halfZ),V(x+halfX,top,z+halfZ))})
+}
+for(const [id,rx,rz,h] of [[1,3.2,7,5],[2,5.3,5.3,1.4],[4,13.6,7.9,3.6],
+ [5,3.5,3.5,6.6],[6,5.6,2.6,4],[8,4.9,2.9,4.4],[9,3.8,2.5,2.8],
+ [10,3.9,3.7,3.3],[12,1.85,3.25,2.5],[14,2.2,1.6,2.4],[15,4.5,3.1,8],
+ [16,1.85,2.7,2.6],[17,6,4,1]]){
+ const [x,,z]=views[id]
+ addPlace(id,x,z,rx,rz,h)
+}
+addPlace(13,-48,4,1.95,1.55,2.4)
+for(const [x,z,w,h] of habitats)addPlace(3,x,z,w*.65,h*.65,3)
+addPlace(3,13,11,6.7,9,.55)
+for(const point of rail.getSpacedPoints(60))addPlace(4,point.x,point.z,1.3,1.3,point.y+1.1,point.y-1)
+addPlace(4,31,-16,3,3,7)
+addPlace(4,37,-19,4,2,7)
+function pickPlace(e){
  const ray=new T.Raycaster()
  ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam)
- const hit=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-.2),V())
- if(hit&&Math.abs(hit.x-33)<6&&Math.abs(hit.z-16)<4){if(view===17)join();else visit(17);return}
+ const hit=V()
+ let nearest=Infinity,id=-1
+ for(const area of placeBounds){
+  if(!ray.ray.intersectBox(area.box,hit))continue
+  const d=hit.distanceToSquared(cam.position)
+  if(d<nearest){nearest=d;id=area.id}
+ }
+ return id
 }
+let down
+r.domElement.onpointerdown=e=>{if(!e.isPrimary){down=null;return}for(const id of ['#panel','#places','#env'])$(id).hidden=true;down=[e.clientX,e.clientY];if([5,10,11].includes(mode)){r.domElement.setPointerCapture(e.pointerId);drag=down}}
+r.domElement.onpointermove=e=>{if([5,10,11].includes(mode)&&drag){heading-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.004,-.94,.94);drag=[e.clientX,e.clientY]}}
+r.domElement.onpointercancel=()=>{drag=null;down=null}
+r.domElement.onpointerup=e=>{
+drag=null
+if(!e.isPrimary||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return
+if(photo){if(document.body.classList.contains('clean'))document.body.classList.remove('clean');return}
 if(mode===10){pond.touch(e,true);return}
-if(mode===-1&&[0,7,11].includes(view)&&pond.touch(e,view===11)){
-if(view!==11){quit();go(11)}
-return}
+if(mode===-1){
+ if(pond.touch(e,view===11)){if(view!==11)visit(11);return}
+ const id=pickPlace(e)
+ if(id===17&&view===17){join();return}
+ if(id>=0&&id!==view){visit(id);return}
+}
 if(!zooOpen()||(mode!==4&&mode!==8&&!(mode===-1&&view===3)))return
 let best=-1,min=Infinity
 beasts.forEach(({p},i)=>{if(!p.visible)return;let v=p.position.clone().add(V(0,[1.02,.8,.85,0,.1,.68][i],0)).project(cam)
@@ -1038,7 +1080,12 @@ function joystick(e){let b=pad.getBoundingClientRect(),x=(e.clientX-b.x-b.width/
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);joystick(e)}
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))joystick(e)}
 pad.onlostpointercapture=()=>{stick=[0,0];pad.firstElementChild.style.transform='none'}
-window.onkeydown=e=>{if(e.code==='Escape'){if(photo)exitPhoto();else if(!skyPanel.hidden)$('#skyClose').click();else if(!$('#panel').hidden)$('#panel').hidden=true;else if(!player.hidden)visit(0);else if(rides.includes(mode))visit(4);else{quit();go(view)}}if(mode===5||mode===12)keys.add(e.code);if(mode===12)match.key(e)}
+window.onkeydown=e=>{
+if(e.code==='Space'&&!jumpButton.hidden&&!photo&&!e.target.closest('input,select,textarea')&&
+   (!e.target.closest('button')||e.target.closest('.walkModes [aria-pressed=true]')||!e.target.matches(':focus-visible')||e.target===jumpButton)){
+ e.preventDefault();if(!e.repeat)jump();return
+}
+if(e.code==='Escape'){if(photo)exitPhoto();else if(!skyPanel.hidden)$('#skyClose').click();else if(!$('#panel').hidden)$('#panel').hidden=true;else if(!player.hidden)visit(0);else if(rides.includes(mode))visit(4);else{quit();go(view)}}if(mode===5||mode===12)keys.add(e.code);if(mode===12)match.key(e)}
 window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear()
 function walkable(x,z){
 if(outsidePark(x,z)||Math.abs(x)>49||Math.abs(z)>32)return false
@@ -1186,7 +1233,8 @@ function frame(now){
 if(mode===3)tickRun()
 const crowdSeconds=mode===3?runSeconds-lastCrowdTime:null
 lastCrowdTime=runSeconds
-let dt=Math.max(0,Math.min(.15,(now-prev)/1000))*(paused?0:mode===3?1:speed);prev=now;t+=dt;elapsed+=dt;if(mode!==12)minutes=(minutes+dt*(lap?12:.25))%1440
+const frameSeconds=Math.max(0,Math.min(.15,(now-prev)/1000))
+let dt=frameSeconds*(paused?0:mode===3?1:speed);prev=now;t+=dt;elapsed+=dt;if(mode!==12)minutes=(minutes+dt*(lap?12:.25))%1440
 if(Math.floor(minutes)!==last){last=Math.floor(minutes);lighting()}
 updateRides(dt)
 const waves=departures(minutes,hours.end)
@@ -1242,7 +1290,11 @@ if(snow.visible){for(let i=0;i<pos.length;i+=3){pos[i]+=dt*sin(t+i)*.68;pos[i+1]
 if(move){let f=T.MathUtils.smoothstep((now-move.start)/1300,0,1);cam.position.lerpVectors(move.from,move.eye,f);orbit.target.lerpVectors(move.old,move.dest,f);if(f===1)move=null}
 if(orbit.enabled){
 if(observed&&!move){let next=observed.p.position.clone();next.y+=.72;let delta=next.sub(orbit.target).multiplyScalar(.18);cam.position.add(delta);orbit.target.add(delta)}
-orbit.update()}else follow(dt)
+orbit.update()}else {
+ follow(dt)
+ const lift=jumpOffset(paused?0:frameSeconds)
+ cam.position.y+=lift;orbit.target.y+=lift
+}
 // Keep nearby visitors and their balloons out of the first-person camera.
 if(mode===5||mode===11||mode===1||mode===3){
  people.forEach(({p})=>{if(p.visible&&Math.hypot(p.position.x-cam.position.x,p.position.z-cam.position.z)<.63)p.visible=false})

@@ -18,14 +18,14 @@ const scenes=[
 <path fill="#cc9993" d="M49 24C41 15 38 26 44 32S51 31 49 24"/>
 <circle fill="#193f37" cx="60" cy="27" r="2.1"/><path fill="#fff8da" d="M58 34q2 8 9 5l-5-6Z"/>
 <path fill="#65894c" d="M0 60V32Q7 34 10 50Q11 35 15 34L17 55Q40 55 47 60M84 60V39L77 57L62 50L67 60"/>`,
-`<path fill="#55a6a3" d="M0 0h84v60H0z"/><path fill="#398784" d="M0 35Q25 54 49 27T84 32V60H0"/>
-<g fill="none" stroke="#ace1ce" stroke-width="1.2"><ellipse cx="44" cy="29" rx="27" ry="14"/><ellipse cx="44" cy="29" rx="33" ry="19"/></g>
-<g transform="rotate(-27 44 29)"><path fill="#f9ae56" d="M28 28 15 19l3 10-4 10Z M43 26l-4-11 12 8m-7 10-3 10 11-10"/>
-<path fill="#fff9dc" d="M24 28Q49 12 61 23C74 35 46 41 24 28"/>
-<path fill="#ec6536" d="M32 25Q35 22 40 22L42 33L34 32ZM51 20Q58 19 62 25Q58 31 53 28Z"/>
-<circle cx="60" cy="29" r="1.6" fill="#22352c"/></g>
-<path fill="#a2c65a" d="M18 9 29 6A13 10 0 1 0 28 13ZM69 51l15-5a16 11 0 1 0 0 9Z"/>
-<path fill="#f9b7ca" d="M68 49q-8-1-9-8l6 2 3-7 3 7 7-3q-2 8-10 9"/>`
+`<path fill="#b9e1e5" d="M0 0h84v60H0z"/><circle cx="65" cy="13" r="9" fill="#fff3bd"/>
+<path fill="#78aa78" d="M0 36Q16 23 38 36T84 28V60H0"/>
+<path stroke="#537384" stroke-width="2" d="M8 53V26m11-13v36m11-31v34m10-17v16m38-27v25"/>
+<path fill="none" stroke="#be503e" stroke-width="4" d="M-4 44Q20-14 35 26T88 12"/>
+<g transform="rotate(27 31 17)"><rect x="24" y="10" width="14" height="7" rx="2" fill="#f7b442"/><circle cx="27" cy="18" r="2"/><circle cx="35" cy="18" r="2"/></g>
+<path fill="#b6ce6d" d="M0 49q32-8 84-3v14H0Z"/>
+<path fill="#ffe5ab" d="M46 33h28v20H46z"/><path stroke="#a67a41" stroke-width="2" d="M48 33v20m8-20v20m8-20v20m8-20v20M60 22V10"/>
+<path fill="#dc5c46" d="M60 10v8l11-4zm0 10L41 34h38zM43 51h34v5H43z"/><path fill="#fff6de" d="M60 20 49 34h7zm0 0 11 14h-7z"/>`
 ]
 export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,join,clockToZoo,photo,lap}){
  const panel=$('#panel')
@@ -51,11 +51,11 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
  const cards=[
   ['눈높이 산책','자동으로 걸어요. 끌어서 둘러보세요',()=>enter(11)],
   ['동물 관찰','동물을 누르면 가까이서 따라가요',()=>enter(8)],
-  ['연못 물고기','물 위를 누르면 물고기가 흩어져요',()=>visit(11)]
+  ['놀이동산','네 가지 놀이기구를 직접 타 봐요',()=>visit(4)]
  ]
  cards.forEach(([name,desc,fn],i)=>{
   let b=button(picks,name,fn)
-  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 84 60">'+scenes[i]+'</svg><span><b>'+name+'</b><em>'+desc+'</em><strong>'+['끌어 둘러보기','동물 따라가기','수면 누르기'][i]+'</strong></span>'
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 84 60">'+scenes[i]+'</svg><span><b>'+name+'</b><em>'+desc+'</em><strong>'+['끌어 둘러보기','동물 따라가기','놀이기구 타기'][i]+'</strong></span>'
  })
  const modeFn=i=>()=>enter(i)
  function item(title,hint,fn){

@@ -1,3 +1,4 @@
+import {createTraffic} from './traffic.js'
 import {schedule,rides,operates} from './hours.js'
 import {soundscape} from './soundscape.js'
 import {waterside} from './life.js'
@@ -147,6 +148,7 @@ let a=i*2.4,X=x+w*cos(a),Z=z+h*sin(a)
 if(Math.abs(X)<48&&Math.abs(Z)<31&&!paths.some(([ps,l])=>ps.some(v=>(v.x-X)**2+(v.z-Z)**2<(l/2+.45)**2))&&rand()<.63)tree(X,Z,1.2+rand()*1.8,rand()<.17)}}
 // Dense peripheral neighbourhoods
 const windowsLit=new T.MeshBasicMaterial({color:0x53616b})
+const parked=[]
 let asphalt=0x686b6b
 function building(x,z,w,d,h){
 let cream=pick([0xb9ada0,0xdfd8c9,0xab9b8f,0x978376,0xaea6a0,0xc9c6c0,0xd6cec3,0x9a7766]),roof=pick([0x66676a,0x887d72,0xa4a39a,0x78837b,0x786c68,0x724e42])
@@ -180,9 +182,10 @@ for(let k=0;k<3;k++)B(0xd7d2b6,0,.04,j*(39+k*1.79),108,.016,.05)
 B(0x91937f,j*53,.037,0,1.22,.079,72)
 for(let i=-50;i<=50;i+=4){
 if(Math.abs(i+22)<3)continue
-let car=group(i,.075,j*41.64)
+let car=group(i,.035,j*43.07,scene)
 car.rotation.y=pi/2
 if(rand()<.48){
+parked.push(car)
 B(pick([0x41454a,0xdddcd9,0xaaa8a4,0x784c43]),0,.26,0,.72,.41,1.69,car)
 B(0x384451,0,.54,0,.68,.25,1.14,car)
 B(0xb8b5b1,0,.69,0,.7,.07,1,car)}}}
@@ -551,11 +554,13 @@ D(pick([blue,red,ink,white]),0,.3,0,.23,.53,q);S(0x795e47,0,.68,0,.24,.25,.26,q)
 for(let k=0;k<3;k++){let p=group(-28+k*.73,.09,-1.1);p.rotation.y=2.5
 D(k===0?ink:blue,0,.29,0,.2,.53,p);S(0x754633,0,.63,0,.2,.23,.21,p)
 if(k===0){B(ink,0,.58,.16,.22,.12,.12,p);for(let a of [-1,1])beam(0xd8a574,V(a*.1,.46,0),V(a*.1,.6,.18),.06,p)}}
+const traffic=createTraffic(scene,road,parked)
+// Preserve the existing seeded pedestrian outfits and routes.
+for(let i=0;i<34;i++)rand()
 const people=[]
-for(let i=0;i<107;i++){
-let car=i<17,p=group(0,0,0,scene),c=pick([red,blue,yellow,white,ink,0xf988ab]),legs=[]
-if(car){p.scale.setScalar(.58);let l=i%4?2.9:5.6;B(c,0,.59,0,1.42,.91,l,p);B(ink,0,1.09,0,1.27,.58,l-.61,p);B(white,0,1.43,0,1.32,.13,l-.6,p)}
-else{p.scale.setScalar(i>=90?.24:.29+rand()*.135)
+for(let i=17;i<107;i++){
+let p=group(0,0,0,scene),c=pick([red,blue,yellow,white,ink,0xf988ab]),legs=[]
+p.scale.setScalar(i>=90?.24:.29+rand()*.135)
 let umbrella=group(0,0,0,p);umbrellas.push(umbrella);D(ink,.31,1.62,0,.045,1.75,umbrella);C(c,.31,2.46,0,2.65,.66,umbrella)
 let stroller=i%13===0&&i<90,walkingDog=i%10===7&&i<90
 if(stroller){
@@ -584,8 +589,8 @@ S(0xffc398,0,1.46,0,.59,.64,.57,p);S(i>=90?yellow:i%3?0x493632:yellow,0,1.66,-.0
 for(let k of [-1,1]){
  let hip=group(k*.132,.65,0,p);legs.push(hip)
  B(ink,0,-.29,0,.18,.57,.21,hip);B(0xeee8d5,0,-.59,.045,.19,.112,.31,hip)}
-if(i%11===0){D(white,.41,2,0,.035,2,p);S(red,.41,3,0,.78,1,.76,p)}}
-people.push({p,legs,c:car?road:i>=90||i>=84?walk:i%2?loop:walk,start:car?i/17:i>=90?.26+Math.floor((i-90)/2)*.005:rand(),rate:car?.023:i>=90?.003:i%5?.003:.007,side:i>=90?(i%2?.29:-.29):rand()*.86-.43})}
+if(i%11===0){D(white,.41,2,0,.035,2,p);S(red,.41,3,0,.78,1,.76,p)}
+people[i]={p,legs,c:i>=84?walk:i%2?loop:walk,start:i>=90?.26+Math.floor((i-90)/2)*.005:rand(),rate:i>=90?.003:i%5?.003:.007,side:i>=90?(i%2?.29:-.29):rand()*.86-.43}}
 const roofMats=new Map()
 for(let i=84;i<90;i+=2){
  let a=people[i],b=people[i+1];a.start=b.start=.17+(i-84)*.133;a.rate=b.rate=.003
@@ -946,12 +951,13 @@ function frame(now){
 let dt=Math.max(0,Math.min(.15,(now-prev)/1000))*(paused?0:speed);prev=now;t+=dt;elapsed+=dt;minutes=(minutes+dt*(lap?12:.25))%1440
 if(Math.floor(minutes)!==last){last=Math.floor(minutes);lighting()}
 updateRides(dt)
+traffic(minutes,hours.holiday,weather,nightLights[0].visible,dt,lap)
 cars.forEach((p,i)=>{p.visible=mode!==2;let u=(ride-i*.019+1)%1;p.position.copy(rail.getPointAt(u));p.lookAt(p.position.clone().add(rail.getTangentAt(u)))})
 choreography()
 flow();fauna();zooSchedule();pond.update(dt,season,weather)
 wind.value=t*(weather===2?3:1.48)
 birds.forEach((b,i)=>{let a=t*.19+i*.076;b.visible=day&&weather!==2;b.position.set(26*sin(a)+i,8+sin(t+i)+i*.31,15*cos(a)+i);b.rotation.y=pi/2+a;b.children[1].rotation.z=sin(t*9+i)*.75;b.children[2].rotation.z=-b.children[1].rotation.z})
-people.forEach(({p,c,start,rate,legs,side},i)=>{p.visible=i<17||minutes>330&&minutes<1320&&((day||i%4===0)&&(weather!==2||i%3===0)&&(i<90||day&&weather!==2));orient(p,c,(start+t*rate)%1);p.translateX(side);if(!legs.length||!p.visible)return
+people.forEach(({p,c,start,rate,legs,side},i)=>{p.visible=minutes>330&&minutes<1320&&((day||i%4===0)&&(weather!==2||i%3===0)&&(i<90||day&&weather!==2));orient(p,c,(start+t*rate)%1);p.translateX(side);if(!legs.length||!p.visible)return
 let stride=sin(t*(rate>.005?10:6.8)+i)*.45
 legs[0].rotation.x=stride;legs[1].rotation.x=-stride
 p.position.y+=.024*Math.abs(stride)

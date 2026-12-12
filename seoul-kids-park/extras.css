@@ -127,7 +127,7 @@ body.capturing #stopCard{display:none!important}
 #sceneActions span{font-size:13px;padding:0 8px 0 12px}
 #sceneActions button{color:#173d32;background:#fffdf3;height:35px;font-size:13px;padding:0 14px}
 #sceneActions button:hover{background:#deefc9}
-#sceneActions button:last-child{background:#d6efa9}
+#sceneActions:not(.walkModes) button:last-child{background:#d6efa9}
 body.capturing #sceneActions,body:has(#panel:not([hidden]),#places:not([hidden]),#runner:not([hidden])) #sceneActions{display:none}
 body:has(#rideInfo:not([hidden])) #sceneActions{bottom:162px}
 @media(max-width:920px){#sceneActions{bottom:158px}body:has(#rideInfo:not([hidden])) #sceneActions{bottom:221px}}
@@ -144,7 +144,7 @@ body:has(#rideInfo:not([hidden])) #sceneActions{bottom:162px}
  #sceneActions{bottom:142px;max-width:87vw;flex-wrap:wrap;justify-content:center;border-radius:20px}
  #sceneActions span{width:100%;text-align:center;padding:4px 2px 0;font-size:12px}
  #sceneActions button{padding:0 11px;font-size:12px}
- body:has(#joystick:not([hidden])) #sceneActions{display:none}
+ body:has(#joystick:not([hidden])) #sceneActions:not(.walkModes){display:none}
  #pondHint{font-size:0;gap:5px;padding-left:5px}
  #pondHint span{font-size:11.5px;border:0;padding-left:3px}
  #bridge{font-size:12px;padding:0 9px}
@@ -215,7 +215,7 @@ body.playing #joystick{bottom:5%;left:4%;z-index:5}
 body.playing:has(#matchOverlay:not([hidden])) #joystick{display:none}
 
 /* Shared park shortcuts and their drawers */
-#parkMenu{width:338px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;gap:3px;border-radius:21px;background:#fffef8f5;box-shadow:0 5px 22px #14383126,inset 0 0 0 1px #ffffffa8;backdrop-filter:blur(16px);bottom:auto;top:119px}
+#parkMenu{width:338px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px;gap:3px;border-radius:21px;background:#fffef8f5;box-shadow:0 5px 22px #14383126,inset 0 0 0 1px #ffffffa8;backdrop-filter:blur(16px);bottom:auto;top:119px}
 #parkMenu button[id]{width:100%;min-width:0;height:56px;padding:0;gap:4px;flex-direction:column;color:#29493c;background:transparent;box-shadow:none;font-size:13px;font-weight:680;letter-spacing:-.035em;border-radius:16px;line-height:1.25;white-space:nowrap}
 #parkMenu button svg{width:21px;height:21px;stroke:#397159;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
 #parkMenu button[id]:hover{background:#e6f0df}
@@ -223,7 +223,7 @@ body.playing:has(#matchOverlay:not([hidden])) #joystick{display:none}
 #parkMenu button[id][aria-expanded=true],#parkMenu #tour:not(:has(svg)){background:#17473a;color:white}
 #parkMenu button[id][aria-expanded=true] svg{stroke:#d4f2ae}
 body.running #parkMenu{display:flex;width:auto}
-body.running #parkMenu #footballOpen{display:none}
+body.running #parkMenu :is(#footballOpen,#walkOpen){display:none}
 body.running #parkMenu #tour{height:38px;padding:0 16px}
 @media(min-width:701px) and (min-height:621px){
  body :is(#places,#panel,#runner){top:195px;bottom:auto;width:338px;max-height:calc(100dvh - 280px)}
@@ -272,4 +272,38 @@ body.running #parkMenu #tour{height:38px;padding:0 16px}
 @media(max-width:365px){
  #controls #audioToggle{padding:0 8px;font-size:12px;gap:3px}
  header small{letter-spacing:.09em}
+}
+
+/* A fixed position for each walking mode, even when steering by touch. */
+body:has(#sceneActions.walkModes) #parkMenu{display:none}
+#sceneActions.walkModes{bottom:92px;flex-wrap:nowrap;gap:3px;max-width:97vw;border-radius:26px;background:#113d34f5}
+#sceneActions.walkModes button{height:40px;padding:0 13px;background:transparent;color:#fff;letter-spacing:-.035em}
+#sceneActions.walkModes button:hover{background:#ffffff20}
+#sceneActions.walkModes button[aria-pressed=true]{background:#d6efa9;color:#173d32;font-weight:750}
+#sceneActions.walkModes button[aria-pressed=true]:before{content:'';width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#sceneActions.walkModes button:last-child{width:38px;height:38px;padding:0;background:#ffffff21;font-size:16px}
+#sceneActions.walkModes button:focus-visible{outline:2px solid white}
+@media(max-width:920px){
+ body:has(.walkModes) #joystick{bottom:151px}
+ body:has(.walkModes) #msg{top:165px;max-width:88vw}
+}
+@media(max-width:700px){
+ #sceneActions.walkModes{bottom:86px;gap:1px;padding:4px}
+ #sceneActions.walkModes button{padding:0 1.7vw;font-size:clamp(10px,3.2vw,13px);gap:4px}
+ #sceneActions.walkModes button:last-child{width:34px;height:34px}
+ body:has(.walkModes) #msg{top:172px;font-size:12px;padding:8px 12px;max-width:82vw}
+}
+@media(max-width:365px){#parkMenu button[id]{font-size:11px;letter-spacing:-.065em}}
+@media(max-height:620px){
+ #sceneActions.walkModes{bottom:74px}
+ body:has(.walkModes) #joystick{bottom:134px}
+ body:has(.walkModes) #msg{top:29%;max-width:50vw;font-size:11px;padding:5px 10px}
+}
+#sceneActions.walkModes button[data-mode]{width:104px;padding:0}
+@media(max-width:700px){
+ #sceneActions.walkModes button[data-mode]{width:min(101px,calc((96vw - 46px)/4));letter-spacing:-.05em}
+}
+@media(max-width:365px){
+ #sceneActions.walkModes button[aria-pressed=true]:before{width:7px;height:4px}
+ #sceneActions.walkModes button[data-mode]{font-size:10px;gap:2px}
 }

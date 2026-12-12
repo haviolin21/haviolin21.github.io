@@ -1,6 +1,6 @@
 import {outdoors,runSound} from './outdoors.js'
 import {football} from './football.js?v=menu1'
-import {guide} from './guide.js?v=play1'
+import {guide} from './guide.js?v=walk3'
 import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=play1'
 import {createTraffic} from './traffic.js?v=play1'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
@@ -846,7 +846,7 @@ view=i;concert(i===2);$('#pondHint').hidden=i!==11;document.body.classList.toggl
 let dest=V(x,y,z),eye=dest.clone().addScaledVector(V(sin(b)*cos(a),sin(a),cos(b)*cos(a)),d)
 move={from:cam.position.clone(),old:orbit.target.clone(),eye,dest,start:performance.now()-(instant?2000:0)}}
 let walking=V(-46,.73,2),heading=1.82,pitch=0,stick=[0,0],keys=new Set(),drag=null,observing=0,observed=null,photo=false
-const tours=['공원 산책','아이의 시선','롤러코스터','러닝 모드','동물 찾기','자유 산책','바이킹','회전목마','동물 관찰','회전그네','연못 나무다리','눈높이 산책']
+const tours=['하늘 산책','아이의 시선','롤러코스터','러닝 모드','동물 찾기','자유 산책','바이킹','회전목마','동물 관찰','회전그네','연못 나무다리','눈높이 산책']
 const pad=$('#joystick')
 function join(){
  if(mode!==-1||view!==17||!day||weather===2||weather===3||photo)return
@@ -886,6 +886,8 @@ for(const [button,panel] of [['explore','places'],['runOpen','runner']]){
  new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['hidden']})
  sync()
 }
+$('#walkOpen').innerHTML=icon('산책')+'산책'
+$('#walkOpen').onclick=()=>enter(5)
 $('#explore').onclick=()=>popup('#places')
 function size(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);wet.width=innerWidth;wet.height=innerHeight;if(mode===12)matchCamera();else if(mode<0&&!photo)go(view,true)}
 size();window.onresize=size
@@ -903,8 +905,8 @@ orbit.enabled=i===4||i===8
 $('#tour').textContent='✕ 종료';$('#msg').hidden=false;$('#msg').textContent=({0:'하늘 산책 · 산책로를 따라 공원을 한 바퀴 둘러보세요',1:'아이의 시선 · 낮은 눈높이로 걸어요',4:'동물을 눌러 찾아보세요'})[i]||tours[i];mark(nav,-1)
 if(i===4||i===8){go(3);found.clear();if(i===4)hunt();else $('#msg').textContent='동물을 누르면 가까이서 따라가요'}
 if(i===10){walking.set(-21.93,1.26,13.85);heading=Math.PI+.025;pitch=-.39;$('#msg').textContent='나무다리 · 끌어서 둘러보고 수면을 눌러 보세요'}
-if(i===11){heading=0;pitch=-.05;$('#msg').textContent='자동으로 걸어요 · 화면을 끌어 둘러보세요'}
-if(i===5){walking.set(-46,.68,2);heading=1.82;pitch=0;pad.hidden=false;$('#msg').textContent='WASD 또는 조이스틱으로 이동 · 화면을 끌어 둘러보기'}
+if(i===11){heading=0;pitch=-.05;$('#msg').textContent='눈높이 산책 · 자동으로 걸어요. 끌어서 둘러보세요'}
+if(i===5){walking.set(-46,.68,2);heading=1.82;pitch=0;pad.hidden=false;$('#msg').textContent='자유 산책 · WASD나 조이스틱으로 이동하고 화면을 끌어 둘러보세요'}
 if(i===3){lastCrowdTime=runMeters=runSeconds=steps=0;runStamp=performance.now();document.body.classList.add('running');$('#stats').hidden=false;$('#msg').hidden=true;showRun()}
 
 if(paused)$('#pause').click()}
@@ -1187,12 +1189,17 @@ if(move){let f=T.MathUtils.smoothstep((now-move.start)/1300,0,1);cam.position.le
 if(orbit.enabled){
 if(observed&&!move){let next=observed.p.position.clone();next.y+=.72;let delta=next.sub(orbit.target).multiplyScalar(.18);cam.position.add(delta);orbit.target.add(delta)}
 orbit.update()}else follow(dt)
+// Keep nearby visitors and their balloons out of the first-person camera.
+if(mode===5||mode===11||mode===1||mode===3){
+ people.forEach(({p})=>{if(p.visible&&Math.hypot(p.position.x-cam.position.x,p.position.z-cam.position.z)<.63)p.visible=false})
+}
 let near=orbit.enabled?Math.max(.08,cam.position.distanceTo(orbit.target)*.016):.045;if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
 $('#needle').style.transform='rotate('+orbit.getAzimuthalAngle()+'rad)'
 let range=cam.position.distanceTo(orbit.target)
 scene.fog.near=Math.max(8,range-[21,34,44,36,70][weather]);scene.fog.far=range+[130,102,83,89,45][weather]
 shore(t,season,weather,nightLights[3].visible,skyColor)
 r.render(scene,cam);climateFrame();requestAnimationFrame(frame)}
+if(location.hash==='#walk')enter(5)
 if(location.hash==='#crosswalk'){quit();go(13,true)}
 if(location.hash==='#sprint'){setPace(180);enter(3)}
 if(['#football','#play'].includes(location.hash)){quit();go(17,true);if(location.hash==='#play')join()}

@@ -67,7 +67,7 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
  item('눈높이 산책','걸으면서 시선 돌리기',modeFn(11))
  item('자유 산책','원하는 길로 직접 이동',modeFn(5))
  item('아이의 시선','낮은 눈높이로 걷기',modeFn(1))
- item('공원 산책','하늘에서 길 따라가기',modeFn(0))
+ item('하늘 산책','하늘에서 길 따라가기',modeFn(0))
  item('러닝','페이스를 정하고 달리기',openPace)
  item('축구장','5대5 관람하고 직접 뛰기',()=>visit(17))
  item('정문','정문에서 산책 시작',()=>visit(1))
@@ -94,7 +94,14 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
   if(view===3&&[-1,4,8].includes(mode))kind=!zooOpen()?'rest':mode===4?'hunt':watching?'follow':'zoo'
   const key=kind+':'+mode+':'+(watching?.type??'')
   if(key===last)return
-  last=key;actions.replaceChildren();actions.hidden=!kind
+  last=key
+  const walking=kind==='walk'
+  if(walking&&actions.classList.contains('walkModes')){
+   for(const b of actions.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(Number(b.dataset.mode)===mode))
+   return
+  }
+  actions.classList.toggle('walkModes',walking)
+  actions.replaceChildren();actions.hidden=!kind
   function add(name,fn){return button(actions,name,fn)}
   function note(text){const s=document.createElement('span');s.textContent=text;actions.append(s)}
   if(kind==='wet')note('비나 눈이 그치면 경기를 시작해요')
@@ -106,7 +113,15 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
    expand(true)
    all.querySelectorAll('h3')[2].scrollIntoView({block:'start'})
   })
-  if(kind==='walk')for(const i of [11,5,1,0])if(i!==mode)add(i===0?'하늘 산책':tours[i],modeFn(i))
+  if(walking){
+   for(const i of [5,11,1,0]){
+    const b=add(tours[i],()=>{if(b.getAttribute('aria-pressed')!=='true'){enter(i);update(view,i,null,match)}})
+    b.dataset.mode=i
+    b.setAttribute('aria-pressed',String(i===mode))
+   }
+   const end=add('✕',()=>{$('#tour').click();update(0,-1,null,match);$('#walkOpen').focus()})
+   end.setAttribute('aria-label','산책 종료');end.title='산책 종료'
+  }
   if(kind==='rest')add('오전 10시로 이동',clockToZoo)
   if(kind==='hunt')add('관찰 모드로 전환',modeFn(8))
   if(kind==='zoo'){

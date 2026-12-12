@@ -4,7 +4,7 @@ import {guide} from './guide.js?v=walk3'
 import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=play1'
 import {createTraffic} from './traffic.js?v=play1'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
-import {soundscape,zooSounds} from './soundscape.js?v=voices1'
+import {soundscape,zooSounds} from './soundscape.js?v=zoo2'
 import {waterside} from './life.js'
 import {createPond} from './pond.js'
 import {software} from "./soft.js?v=day1"
@@ -708,7 +708,13 @@ function climateFrame(){
 if(audioCtx){let now=audioCtx.currentTime
 const listener=mode===0?walk.getPointAt(Math.min(.999,elapsed/70)):orbit.enabled?orbit.target:cam.position
 const right=V(1,0,0).applyQuaternion(cam.quaternion)
-calls.update(listener,right,zooOpen()&&!paused&&!tabHidden&&mode!==12&&(view===3||!orbit.enabled||cam.position.distanceTo(listener)<245)&&$('#sound').classList.contains('active'),observed)
+// A map target is not a listener at ground level. An old zoo view can
+// also persist when starting a walk or run, so check the current mode.
+const atZoo=view===3&&(mode===-1||mode===4||mode===8)
+const onFoot=mode===1||mode===3||mode===5||mode===10||mode===11
+const closeZoom=mode===-1&&!move&&cam.position.distanceTo(listener)<24
+const audible=(atZoo||onFoot||closeZoom)&&zooOpen()&&!paused&&!tabHidden&&$('#sound').classList.contains('active')
+calls.update(listener,right,audible,observed,atZoo)
 spatial.update(listener,right,t,player.hidden&&showMusic,paused,song.muted?0:+gain.value/100,weather)
 ambience.frequency.setTargetAtTime(weather===2?4200:!player.hidden?2200:460+160*sin(t*.78),now,.12)
 if(mode===3&&!paused&&!tabHidden&&$('#sound').classList.contains('active')){
@@ -792,7 +798,7 @@ function updateShow(){
  sprayGroup.visible=showMusic||showWater
  $('#program').textContent=preview?'미리보기 종료':'공연 미리보기'
  $('#program').hidden=!preview&&showMusic
- $('#showName').textContent=preview?'물결 위의 왈츠 · 미리보기':showMusic?'물결 위의 왈츠':state
+ $('#showName').textContent=showMusic?'물결 위의 왈츠':state
  if(!player.hidden)soundTrack()
 }
 $('#program').onclick=()=>{
@@ -814,15 +820,16 @@ player.classList.toggle('still',off)
 $('#musicSwitch').innerHTML=icon(off?'재생':'정지')
 $('#musicSwitch').setAttribute('aria-label',off?'음악 재생':'음악 일시정지')
 $('#musicSwitch').hidden=!showMusic
-$('#nowPlaying').textContent=!showMusic?(showWater?'10분간 물줄기만 가동':'음악분수 · 쉬는 시간'):off?'음악분수 · 재생 대기':'음악분수 · 연주 중'}
+$('#nowPlaying').textContent=!showMusic?(showWater?'10분간 물줄기만 가동':'음악분수 · 쉬는 시간'):(preview?'미리보기':'음악분수')+(off?' · 재생 대기':' · 연주 중')}
 song.onpause=song.onplay=musicUI
 function soundTrack(){
 if(!showMusic||!songWanted||paused||player.hidden){song.pause();musicUI();return}
 song.play().catch(()=>{if(song.paused)musicUI()})}
 function concert(active){
 if(active&&!player.hidden)return
-preview=false;stageName="";player.hidden=!active;document.body.classList.toggle('playing',active);songWanted=active
+preview=false;stageName="";player.hidden=!active;document.body.classList.toggle('fountainView',active);songWanted=active
 if(active)updateShow();else soundTrack()}
+$('#exitFountain').onclick=()=>visit(0)
 $('#musicSwitch').onclick=()=>{
 songWanted=song.paused
 if(songWanted&&paused)$('#pause').click()
@@ -1011,7 +1018,7 @@ function joystick(e){let b=pad.getBoundingClientRect(),x=(e.clientX-b.x-b.width/
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);joystick(e)}
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))joystick(e)}
 pad.onlostpointercapture=()=>{stick=[0,0];pad.firstElementChild.style.transform='none'}
-window.onkeydown=e=>{if(e.code==='Escape'){if(photo)exitPhoto();else if(!$('#panel').hidden)$('#panel').hidden=true;else{quit();go(view)}}if(mode===5||mode===12)keys.add(e.code);if(mode===12)match.key(e)}
+window.onkeydown=e=>{if(e.code==='Escape'){if(photo)exitPhoto();else if(!$('#panel').hidden)$('#panel').hidden=true;else if(!player.hidden)visit(0);else{quit();go(view)}}if(mode===5||mode===12)keys.add(e.code);if(mode===12)match.key(e)}
 window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear()
 function walkable(x,z){
 if(outsidePark(x,z)||Math.abs(x)>49||Math.abs(z)>32)return false

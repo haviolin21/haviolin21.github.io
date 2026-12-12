@@ -85,29 +85,32 @@ export function zooSounds(ctx,output,animals){
  const clips=[],level=ctx.createGain(),pan=ctx.createStereoPanner()
  level.gain.value=0
  level.connect(pan).connect(output)
- let source=null,caller=null,last=null,focus=null,next=0,nearby=false
+ let source=null,caller=null,last=null,focus=null,next=0,nearby=false,zooView=false
  function quiet(){
   level.gain.setTargetAtTime(0,ctx.currentTime,.024)
   if(source){source.stop(ctx.currentTime+.1);source=null}
   caller=null
  }
- function update(pos,right,open,selected){
+ function update(pos,right,open,selected,atZoo=false){
   const now=ctx.currentTime
   const distance=a=>Math.hypot(a.p.position.x-pos.x,a.p.position.z-pos.z)
-  const inRange=open&&animals.some(a=>a.p.visible&&distance(a)<12)
+  const radius=atZoo?12:3.5
+  const eligible=a=>a.p.visible&&distance(a)<radius
+  const inRange=open&&animals.some(eligible)
   if(!inRange){
    if(nearby)quiet()
    nearby=false;focus=null;return
   }
-  if(!nearby||selected!==focus){
+  if(!nearby||selected!==focus||zooView!==atZoo){
+   zooView=atZoo
    quiet();next=now+(selected ? .28 : .85);focus=selected;nearby=true
   }
   if(now>=next){
-   const choices=animals.filter(a=>a.p.visible&&distance(a)<10)
+   const choices=animals.filter(eligible)
    const others=choices.filter(a=>a!==last)
    const pool=others.length?others:choices
    const a=focus||pool[Math.floor(Math.random()*pool.length)]
-   if(!a||!a.p.visible||distance(a)>10)return
+   if(!a||!eligible(a))return
    caller=last=a
    const node=ctx.createBufferSource()
    node.buffer=clips[a.type]??=renderCall(ctx,a.type)
@@ -121,7 +124,7 @@ export function zooSounds(ctx,output,animals){
   const d=distance(caller),p=caller.p.position
   const dir=((p.x-pos.x)*right.x+(p.z-pos.z)*right.z)/Math.max(3,d)
   pan.pan.setTargetAtTime(Math.max(-.85,Math.min(.85,dir)),now,.07)
-  const strength=caller.p.visible?Math.max(0,1-(d/12)**2)**2:0
+  const strength=caller.p.visible?Math.max(0,1-(d/radius)**2)**2:0
   level.gain.setTargetAtTime(strength*(focus?1.42:1),now,.045)
  }
  return {update,quiet}

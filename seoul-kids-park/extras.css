@@ -65,7 +65,7 @@ aside{bottom:139px}
 body.running footer{top:auto;bottom:110px}
 #player{bottom:136px;padding:9px 12px;gap:9px;left:3%;transform:none;max-width:80%;font-size:12px}
 #player input{width:48px}#player b{font-size:13px}#player span{font-size:11px}
-body.playing aside{bottom:215px}
+body.fountainView aside{bottom:215px}
 }
 @media(max-width:380px){#stats .route,#player .equalizer{display:none}#stats #lapCount{writing-mode:vertical-lr}}
 @media(max-height:620px){#runner{top:3vh;max-height:94vh;bottom:auto;left:50%;transform:translateX(-50%)}#course{height:84px}#course .route{height:57px}#paceBody{padding:12px 17px}#stats{bottom:10px}#player{bottom:73px}footer{bottom:75px;top:auto}}
@@ -306,4 +306,21 @@ body:has(#sceneActions.walkModes) #parkMenu{display:none}
 @media(max-width:365px){
  #sceneActions.walkModes button[aria-pressed=true]:before{width:7px;height:4px}
  #sceneActions.walkModes button[data-mode]{font-size:10px;gap:2px}
+}
+
+#player #exitFountain{flex:0 0 34px;height:34px;padding:0;background:#ffffff22;color:white;font:400 23px/1 system-ui}
+#player #exitFountain:hover{background:#ffffff40}
+body.fountainView:has(#panel:not([hidden]),#runner:not([hidden]),#places:not([hidden])) #player{display:none}
+@media(max-width:700px){
+ body.fountainView #player{flex-wrap:wrap;max-width:94vw;justify-content:center;gap:7px}
+ body.fountainView #player .equalizer{display:none}
+ body.fountainView aside{bottom:260px}
+}
+@media(max-width:365px){
+ #player #program{padding:0 8px;font-size:12px}
+ #player b{font-size:12px}
+}
+@media(max-width:600px){
+ body.fountainView #player:has(#program:not([hidden])){max-width:94vw;gap:5px;padding:8px}
+ #player #program{padding:0 9px;font-size:12px}
 }

@@ -72,28 +72,28 @@ body.capturing>:is(header,aside,nav,footer,#controls,#msg,#panel,#places,#env),b
 @media(max-width:700px){#controls{display:grid;grid-template-columns:1fr auto;gap:5px;top:74px}#climate{height:40px;padding:0 11px}#env{top:169px;right:4%}#places,#panel{top:auto;bottom:145px;left:4%;max-height:50vh}#photo{bottom:16px;gap:3px}#msg{top:174px;font-size:12px}footer{gap:5px}#joystick{bottom:160px}#seasons button{gap:4px;padding:0 5px}#photo input{width:75px}#panel button{font-size:13px}#panel{max-width:95vw}#clock{width:100%}}
 @media(max-height:620px){#panel,#places{top:80px;bottom:auto;left:25%;max-height:68vh}#msg{top:30%}footer{top:auto;bottom:76px}#env{top:105px}#joystick{left:3%;bottom:127px;width:90px;height:90px}#joystick span{left:22px;top:22px}}
 #explore{width:auto;min-width:94px;height:40px}body[data-weather="2"] #climate:before{background:#617faf}body[data-weather="1"] #climate:before,body[data-weather="4"] #climate:before{background:#a0a9ad}body[data-weather="3"] #climate:before{background:#bdd7ed}@media(min-width:701px) and (max-width:1020px){nav button{padding:0 9px}}@media(max-width:700px){nav{bottom:12px}nav button{flex:1;padding:0 2px;font-size:11px;letter-spacing:-.075em}#climate{font-size:13px}}
-</style><link rel="stylesheet" href="./extras.css?v=jump1">
+</style><link rel="stylesheet" href="./extras.css?v=jump1"><link rel="stylesheet" href="./vista.css?v=26">
 <canvas id="air"></canvas>
 <section id="env" class="drawer" aria-labelledby="skyTitle" hidden>
  <div class="skyHead"><h2 id="skyTitle">날씨와 날짜</h2><button id="skyClose" aria-label="날씨 설정 닫기">×</button></div>
  <div id="climates" role="group" aria-label="날씨 선택"></div>
  <div class="skyDate"><label for="visitDate">방문일</label><input id="visitDate" type="date" min="2026-01-01" max="2027-12-31"><button id="todayDate">오늘</button></div>
  <div id="sunTimes" aria-live="polite"><span><svg viewBox="0 0 24 24"><path d="M2 18h20M5 21h14M6 18a6 6 0 0 1 12 0M12 9V2m-3 3 3-3 3 3M3 10l2 2m16-2-2 2"/></svg>일출 <b id="rise"></b></span><span><svg viewBox="0 0 24 24"><path d="M2 18h20M5 21h14M6 18a6 6 0 0 1 12 0M12 2v7m-3-3 3 3 3-3M3 10l2 2m16-2-2 2"/></svg>일몰 <b id="set"></b></span></div>
- <button id="lap" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5v14l9-7zM12 5v14l9-7z"/></svg><span>하루 타임랩스</span></button>
+ <div id="timeTools"><button id="seoulNow">지금의 서울</button><button id="lap" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5v14l9-7zM12 5v14l9-7z"/></svg><span>하루 타임랩스</span></button></div><div id="qualityTools"><label for="quality">그래픽 품질</label><select id="quality"><option value="auto">자동</option><option value="eco">성능 우선</option><option value="high">화질 우선</option></select></div>
 </section>
 <div id="places" class="drawer" hidden></div>
 <section id="kickoff" hidden aria-label="5대5 미니 축구">
 <div id="matchTop"><button id="watch" aria-label="관람으로 돌아가기">✕ 관람으로</button>
 <div id="scoreBoard"><span>빨강</span><b id="redGoals">0</b><time id="matchTime">1:00</time><b id="blueGoals">0</b><span>파랑</span></div>
 <button id="matchPause" aria-label="경기 일시정지">Ⅱ</button></div>
-<div id="playHint"></div>
+<div id="difficulty" role="group" aria-label="경기 난이도"><button data-level="0">쉬움</button><button data-level="1" aria-pressed="true">보통</button><button data-level="2">어려움</button></div><div id="playHint"></div>
 <div id="commands"><button id="shortPass">패스</button><button id="strike">슛</button></div>
 <div id="keyGuide"><kbd>WASD</kbd> 또는 방향키로 이동　 <kbd>J</kbd> 패스 / 선수 전환　 <kbd>Space</kbd> 슛 / 뺏기</div>
-<div id="matchOverlay" hidden><div><strong id="gameTitle"></strong><b id="gameResult"></b><button id="again"></button></div></div>
+<div id="matchOverlay" hidden><div><strong id="gameTitle"></strong><b id="gameResult"></b><span id="gameStats"></span><button id="again"></button></div></div>
 </section>
 <button id="jump" hidden title="점프 (스페이스바)" aria-keyshortcuts="Space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V3m-6 6 6-6 6 6M4 19q8 4 16 0"/></svg>점프</button>
 <div id="joystick" hidden><span></span></div>
-<div id="photo" class="bar" hidden><label>화각 <input id="lens" type="range" min="10" max="65" value="20"></label><label>배경 흐림 <input id="depth" type="range" min="0" max="12" value="0"></label><button id="shutter">사진 저장</button><button id="clean">화면 숨김</button><button id="exitPhoto">종료</button></div>
+<div id="photo" class="bar" hidden><label>화각 <input id="lens" type="range" min="10" max="92" value="20"></label><label>배경 흐림 <input id="depth" type="range" min="0" max="12" value="0"></label><select id="aspect" aria-label="사진 비율"><option value="0">원본 비율</option><option value="1.77778">가로 16:9</option><option value="0.5625">세로 9:16</option><option value="1">정사각형</option></select><label><input type="checkbox" id="stamp">날짜·장소</label><button id="spots">사진 명소</button><button id="shareView">링크 복사</button><button id="shutter">사진 저장</button><button id="clean">화면 숨김</button><button id="exitPhoto">종료</button></div>
 <section id="runner" hidden>
 <div id="course"><strong>RUNNING</strong><h2>공원 순환로</h2><span id="courseLength"></span><svg class="route" viewBox="-37 -32 70 63"></svg><button id="cancelRun" aria-label="러닝 설정 닫기">×</button></div>
 <div id="paceBody"><label for="pace">목표 페이스<span id="estimate"></span></label>
@@ -101,7 +101,7 @@ body.capturing>:is(header,aside,nav,footer,#controls,#msg,#panel,#places,#env),b
 <input type="range" id="pace" min="180" max="600" step="5" value="330"><div id="rangeLabels"><span>3:00</span><span>10:00</span></div>
 <div id="presets"></div><button id="stepsAudio" aria-pressed="false" title="발소리와 호흡, 공원 환경음">환경음 꺼짐</button><button id="startRun">러닝 시작</button></div></section>
 <section id="stats" hidden><div><svg class="route" viewBox="-37 -32 70 63"></svg><div id="lapCount"></div></div><div class="metric">거리 (m)<b id="meters"></b></div><div class="metric">시간<b id="elapsed"></b></div><div class="step"><button data-adjust="-5" aria-label="5초 빠르게">−</button><div class="metric">페이스 /km<b id="livePace"></b></div><button data-adjust="5" aria-label="5초 느리게">+</button></div><button id="runPause" aria-label="러닝 일시정지"></button>
-<div id="paceStrip"><span>빠르게</span><input type="range" id="liveDial" min="180" max="600" step="5" aria-label="달리는 중 페이스 조절"><span>느리게</span><output id="velocity"></output></div></section>
+<output id="average"></output><div id="paceStrip"><span>빠르게</span><input type="range" id="liveDial" min="180" max="600" step="5" aria-label="달리는 중 페이스 조절"><span>느리게</span><output id="velocity"></output></div></section>
 <audio id="waltz" loop preload="metadata" src="./waltz.mp3"></audio>
 <section id="player" hidden><button id="musicSwitch" aria-label="음악 재생"></button><div><b id="showName">물결 위의 왈츠</b><span id="nowPlaying">음악분수 · 연주곡</span></div><button id="program" hidden>공연 미리보기</button><div class="equalizer"><i></i> <i></i> <i></i></div><button id="volMute" aria-label="음소거"></button><input id="gain" aria-label="분수 음악 음량" type="range" min="0" max="100" value="32"><button id="exitFountain" aria-label="음악분수 닫기" title="전경으로 돌아가기">×</button></section>
 <div id="stopCard" hidden><b>정문 정류장</b><span>차량 통행</span></div><section id="rideInfo" aria-label="놀이기구 탑승" hidden><div class="rideHours"><select id="rideDay" aria-label="놀이동산 운영일"><option value="auto">오늘</option><option value="weekday">평일</option><option value="holiday">주말/공휴일</option></select><span id="rideState" role="status"></span></div>
@@ -109,4 +109,13 @@ body.capturing>:is(header,aside,nav,footer,#controls,#msg,#panel,#places,#env),b
 <div id="sceneActions" hidden></div><div id="pondHint" hidden>생태연못 <span>수면을 누르면 물고기가 흩어져요</span><button id="bridge">다리 위에서 보기</button></div><header><h1>서울어린이대공원</h1><small>SEOUL CHILDREN’S GRAND PARK</small></header>
 <div id="controls"><div class="bar" id="seasons"></div><button id="climate" class="bar" title="날씨와 날짜" aria-expanded="false" aria-controls="env">맑음</button><button id="audioToggle" class="bar" aria-pressed="false" title="공원 환경음 · 새소리, 물소리, 동물 울음소리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 8q3 4 0 8m3-11q6 7 0 14"/></svg><span>소리 켜기</span></button><div class="bar" id="clock"><button id="pause" title="일시정지"></button><b id="time"></b><input id="hour" type="range" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed">1×</button></div></div>
 <aside><button class="bar" id="north" title="북쪽 정렬">N<i id="needle"></i></button><div class="bar"><button id="plus" title="확대">＋</button><button id="minus" title="축소">−</button></div><div class="bar"><button id="save" title="사진 모드"></button></div></aside>
-<footer id="parkMenu" aria-label="공원 메뉴"><button id="tour"></button><button id="explore">주요 장소</button><button id="walkOpen" title="자유 산책 시작">산책</button><button id="runOpen">러닝</button><button id="footballOpen">축구 게임</button></footer><div class="bar" id="panel" hidden></div><nav class="bar"></nav><div id="msg" hidden class="bar">공원을 만드는 중…</div><script type="module" src="./park.js?v=jump1"></script></html>
+<footer id="parkMenu" aria-label="공원 메뉴"><button id="tour"></button><button id="explore">주요 장소</button><button id="walkOpen" title="자유 산책 시작">산책</button><button id="runOpen">러닝</button><button id="footballOpen">축구 게임</button></footer><div class="bar" id="panel" hidden></div><nav class="bar"></nav><div id="msg" hidden class="bar">공원을 만드는 중…</div><div id="discover"><div id="markerLayer" hidden></div><div id="hoverName" hidden></div><div id="where" hidden></div></div>
+<div id="trailTools" hidden><button id="mapToggle" aria-expanded="false" aria-controls="mapCard">길 찾기</button><button id="nearby" hidden></button></div>
+<div id="mapCard" hidden><canvas id="miniMap" width="560" height="340" aria-label="산책로와 현재 위치"></canvas><button id="gateStart">정문에서 시작</button><button id="mapClose">닫기</button></div>
+<button id="returnWalk" hidden>산책 이어가기</button>
+<div id="rideBar" hidden><button id="swapRide" aria-expanded="false"></button><button id="getOff">내리기</button></div>
+<button id="albumOpen" hidden></button>
+<dialog id="journal"><form method="dialog"><button aria-label="닫기">×</button></form><h2></h2><div id="journalBody"></div></dialog>
+<button type="button" id="lastShot" hidden></button><div id="cropGuide" hidden></div><div id="toast" role="status" hidden></div>
+<section id="spotList" hidden><b>추천 사진 명소</b><button>벚꽃길</button><button>연못 노을</button><button>겨울 정자</button><button>분수 야경</button></section>
+<script type="module" src="./park.js?v=26"></script></html>

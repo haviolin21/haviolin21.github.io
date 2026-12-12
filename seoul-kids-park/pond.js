@@ -55,6 +55,8 @@ export function createPond({scene,world,cam,cpu}){
     make(pads,oval,0xf8bc48,p.x,.354,p.z,.107,.071,.107)}
   }}
  // A tapered body with a flexible spine and paired fins. Forward is local +Z.
+ const ducks=[]
+ let foliage=''
  const fishes=[]
  function fish(index){
   let root=new T.Group();life.add(root)
@@ -109,6 +111,10 @@ export function createPond({scene,world,cam,cpu}){
    if(d<2.65)f.velocity.addScaledVector(delta.normalize(),4.3*(1-d/2.65)).clampLength(0,4.5)}
   return true}
  function route(i,t){
+  if(i>=9){
+   const u=t*.335+2,k=i-11
+   return point((2.79+.23*sin(t*1.43)+k*.12)*cos(u+k*.115),1.64*sin(u+k*.116)+.13*k+.24*sin(t*1.38+k*.61))
+  }
   let f=fishes[i],a=t*(i<5?.213:i<9?-.259:.34)+(i<5?0:i<9?3.6:1.85)+(i%5)*.29
   let radius=(i<5?.72:i<9?.46:.54)+.115*sin(a*2+f.phase)
   return point(5.73*radius*cos(a),3.4*radius*sin(a)+.27*cos(a*3+f.phase))}
@@ -117,16 +123,29 @@ export function createPond({scene,world,cam,cpu}){
   time+=dt;clock+=dt*(season===3?.44:1)
   life.visible=cam.position.distanceTo(center)<110
   if(!life.visible)return
+  if(foliage!==season){
+   foliage=season
+   pads.children.forEach((mesh,i)=>{
+    if(mesh.geometry===padShape){
+     mesh.material.color.set((season===2?[0x87904a,0xaa8437,0xae9b55]:season===1?[0x366541,0x61963d,0x417743]:[0x6d994e,0x81ad61,0x99b960])[i%3])
+    }else mesh.visible=season!==2
+   })
+  }
   fishes.forEach((f,i)=>{
    const {root,tail,geometry,pos,phase,shade,offset}=f
    let p=route(i,clock),fwd=route(i,clock+.08).sub(p).normalize()
+   for(const duck of ducks){
+    const dx=p.x+offset.x-duck.position.x,dz=p.z+offset.z-duck.position.z,d=Math.max(.05,Math.hypot(dx,dz))
+    const reach=i<9?.92:1.22
+    if(d<reach)f.velocity.addScaledVector(v(dx,0,dz),(reach-d)*dt*(i<9?6:10)/d)
+   }
    offset.addScaledVector(f.velocity,dt).clampLength(0,1.05);f.velocity.multiplyScalar(Math.exp(-dt*3.8))
    if(!f.heading)f.heading=fwd.clone()
    f.heading.lerp(fwd.clone().addScaledVector(f.velocity,.68).addScaledVector(offset,-.8).normalize(),1-Math.exp(-dt*7))
    let heading=Math.atan2(f.heading.x,f.heading.z)
    p.add(offset);offset.multiplyScalar(Math.exp(-dt*1.34))
    let bound=ratio(p);if(bound>.845)p.lerp(center,1-.845/bound)
-   let rise=sin(clock*.82+phase),swim=clock*6.1+phase+offset.length()*3
+   let rise=sin(clock*.82+phase),swim=clock*(i<9?5.5:9.5)+phase+offset.length()*3
    root.position.set(p.x,.181+rise*.018,p.z);root.rotation.y=heading
    shade.position.set(p.x+.047,.119,p.z-.066);shade.rotation.y=heading
    f.coat.color.setRGB(.82+.18*rise,.91+.09*rise,.93+.07*rise)
@@ -143,5 +162,5 @@ export function createPond({scene,world,cam,cpu}){
    let age=(time-born)/1.68;o.visible=age>=0&&age<1
    if(o.visible){o.scale.setScalar(.039+strength*age*.95);o.material.opacity=.83*(1-age);o.material.color.set(0xc9eee1).lerp(ringTint,age)}}
  }
- return {update,touch,pads,waterMesh,life,ripple,ratio,bank}
+ return {update,touch,pads,waterMesh,life,ripple,ratio,bank,ducks}
 }

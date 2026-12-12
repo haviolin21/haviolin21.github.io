@@ -140,12 +140,14 @@ export function runSound(ctx,output){
   g.gain.exponentialRampToValueAtTime(.0001,now+duration)
   n.connect(filter).connect(g).connect(output);n.start(now);n.stop(now+duration)
  }
- return (steps,pace,hard)=>{
+ return (steps,pace,hard,walk=false,leaves=false,snow=false)=>{
   const i=Math.floor(steps)
   if(last===i)return
   last=i
-  burst(hard?1.45:1,hard?333:161,hard?.12:.19,.008)
+  burst((hard?1.45:1)*(walk?.64:1),snow?175:hard?333:161,hard?.12:.19,.008)
+  if(leaves){burst(.37,3150,.19,.02);burst(.31,5600,.11,.037)}
+  if(snow)burst(.43,1690,.23,.034)
   burst(hard?.25:.4,hard?2480:980,.14,.018)
-  if(i%3===0)burst(.13+48/pace,i%6?840:1250,min(.88,pace/345),.14)
+  if(!walk&&i%3===0)burst(.13+48/pace,i%6?840:1250,min(.88,pace/345),.14)
  }
 }

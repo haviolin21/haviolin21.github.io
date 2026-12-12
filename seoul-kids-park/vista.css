@@ -1,0 +1,224 @@
+/* Overlays use the same paper, pine and lime palette as the route controls. */
+:root{--outer:clamp(12px,2.65vw,40px);--safe:max(12px,env(safe-area-inset-bottom));--elev:0 6px 25px #0a291d2b,0 1px 3px #0a291d15}
+body{touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid #88bd61;outline-offset:2px}
+#qualityTools,#timeTools{display:flex;align-items:center;gap:8px}
+#timeTools button,#env #lap{flex:1;width:auto;height:42px;padding:0 8px;font-size:13px}
+#seoulNow{color:#17473a;background:#e6f2d8;border-radius:14px}
+#qualityTools{margin:12px 2px 0;justify-content:space-between;font-size:14px;font-weight:600}
+:is(#qualityTools,#photo) select{appearance:none;background:#eef2e9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='m3 5 4 4 4-4' stroke='%23234938' fill='none' stroke-width='1.6'/%3E%3C/svg%3E") right 11px center no-repeat;border:0;padding:9px 32px 9px 12px}
+body:is(.fastDay,.synced) #clock #speed{width:auto;padding:0 12px;background:#194535;color:#fff;font-size:13px}
+body:is(.fastDay,.synced) #clock #hour{max-width:clamp(65px,20vw,116px)}
+#markerLayer button,#hoverName,#where,#trailTools,#mapCard,#returnWalk,#rideBar,#albumOpen,#toast,#spotList,#difficulty{
+ position:absolute;z-index:3;box-shadow:var(--elev);background:#fffef8f7;color:#173f32;border-radius:25px;font-weight:680;letter-spacing:-.035em
+}
+#hoverName,#where,#toast{transform:translateX(-50%);pointer-events:none;font-size:14px;padding:10px 18px;max-width:92vw;text-align:center;width:max-content}
+#where{top:106px;left:50%;z-index:1;display:flex;align-items:center;gap:7px}
+body:has(#msg:not([hidden])) #where,body.capturing :is(#where,#hoverName,#markerLayer){display:none}
+@media(min-width:701px) and (max-width:1060px){body #photo{max-width:680px}body #photo button{padding-inline:18px}}
+#where:before{content:'';width:7px;height:7px;border:3px solid #3a704e;border-radius:55% 55% 55% 0;transform:rotate(-45deg)}
+#toast,#hoverName{z-index:12;background:#123d33f5;color:#fff}
+#toast{left:50%;top:22%;font-size:15px;line-height:1.55}
+#markerLayer button{z-index:1;transform:translate(-50%,-100%);font-size:13px;padding:0 11px;height:30px;background:#153c32ef;color:white}
+#markerLayer button:after{content:'';position:absolute;bottom:-6px;border:6px solid transparent;border-top-color:#153c32ef;border-bottom:0}
+#markerLayer button:is(.lit,:hover){background:#d8f2a9;color:#173f32}
+body:has(#panel:not([hidden]),#runner:not([hidden]),#places:not([hidden]),#env:not([hidden])) :is(#where,#albumOpen,#returnWalk,#pondHint,#stopCard,#trailTools,#msg:not([data-rest])),
+body.playing :is(#discover,#trailTools,#mapCard,#returnWalk,#rideBar,#albumOpen,#toast),
+body.capturing :is(#discover,#trailTools,#joystick,#mapCard,#returnWalk,#rideBar,#albumOpen),
+body:has(#runner:not([hidden])) :is(#player,#rideInfo),
+body.clean :is(#spotList,#cropGuide){display:none!important}
+#trailTools,#rideBar,#difficulty{display:flex;align-items:center;gap:5px;left:50%;transform:translateX(-50%);padding:5px}
+#trailTools{bottom:92px}
+#nearby,#getOff,#mainAction{background:#17483b;color:#fff}
+#mapToggle[aria-expanded=true]{background:#dbedc8}
+#mapCard{left:50%;bottom:148px;transform:translateX(-50%);padding:9px;max-width:91vw;z-index:6;text-align:center}
+#miniMap{width:min(278px,78vw);background:#bbd4a6;border-radius:17px}
+#mapCard button{display:inline-flex;margin-top:5px;height:33px}
+#mapClose{background:#e9f2df}
+#returnWalk{left:var(--outer);top:196px;background:#dcf6ad}
+#albumOpen{bottom:158px;left:50%;transform:translateX(-50%);height:38px}
+#albumOpen:before{content:'';width:14px;height:12px;border:1.65px solid currentColor;border-radius:3px;background:linear-gradient(90deg,transparent 45%,currentColor 45% 54%,transparent 54%)}
+body:is(.onTrail,.inRide,.onBridge,.running,.observing) :is(header,nav,#seasons,#clock,#climate),
+body.inRide #parkMenu,body.onTrail #parkMenu,body.onBridge #parkMenu,
+body.inRide:not(.swapping) #rideInfo,body.inRide aside>#north,body.inRide aside>.bar:not(:last-child){display:none!important}
+body:is(.onTrail,.inRide,.onBridge,.running,.observing) #controls{display:flex;position:absolute;top:var(--safe);right:var(--outer);left:auto;width:auto}
+body:is(.onTrail,.inRide,.onBridge,.running,.observing) #audioToggle{position:static;height:42px}
+body:is(.onTrail,.onBridge) #msg,body.inRide #msg{top:var(--safe);transition:opacity .5s;max-width:calc(100vw - 272px);pointer-events:none}
+body.quietScene #msg{opacity:0}
+body #sceneActions.walkModes{bottom:var(--safe)}
+body:has(.walkModes) #joystick,body.onTrail #jump{bottom:85px}
+body.onTrail #jump{right:4%}
+body.onTrail aside{top:30%;bottom:auto;right:var(--outer)}
+body.onTrail aside div.bar:not(:last-child){display:none}
+#rideBar{bottom:var(--safe)}
+body.inRide #rideInfo{bottom:83px;left:50%;right:auto;transform:translateX(-50%);max-width:96vw;min-width:min(94vw,380px)}
+body.inRide .rideHours{display:none}
+body.inRide aside{top:var(--safe);right:auto;left:var(--outer);bottom:auto}
+body.onBridge #parkMenu{display:flex!important;top:var(--safe);bottom:auto;left:var(--outer);width:auto}
+body.onBridge #parkMenu button:not(#tour){display:none}
+body.onBridge #parkMenu #tour{width:80px;height:36px}
+body.onBridge #returnWalk{top:auto;bottom:var(--safe);left:50%;transform:translateX(-50%)}
+body.observing #parkMenu{top:var(--safe);bottom:auto;display:flex;width:auto}
+body.observing #parkMenu button:not(#tour){display:none}
+body.observing #parkMenu #tour{width:80px;height:36px}
+body.observing #sceneActions{bottom:var(--safe)}
+body.observing #albumOpen{bottom:78px}
+body.observing #msg{top:78px;max-width:91vw;pointer-events:none}
+body:is(.observing,.onBridge) #returnWalk{top:auto;bottom:133px}
+body:has(#runner:not([hidden])) #runner{display:flex;flex-direction:column;overflow:hidden}
+#runner #course{flex-shrink:0}
+#paceBody{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#runner #startRun{position:sticky;bottom:0;box-shadow:0 8px var(--paper),0 -7px 16px var(--paper)}
+#average{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);font-weight:600;font-size:13px;color:#dcf7bc}
+body #stats{padding-bottom:80px}
+body.running #parkMenu{top:var(--safe);bottom:auto;left:var(--outer)}
+body.running #parkMenu button#tour{height:35px}
+#journal{padding:24px;width:min(432px,94vw);max-height:88dvh;overflow:auto;color:#193a31;background:#fffef8;border:0;border-radius:28px;box-shadow:var(--elev);overscroll-behavior:contain}
+#journal::backdrop{background:#102c2563;backdrop-filter:blur(4px)}
+#journal h2{margin:3px 0 15px;font-size:22px;letter-spacing:-.055em}
+#journal form button{position:absolute;top:16px;right:16px;background:#eaf1e6;width:35px;height:35px;font-size:22px}
+#journal p{font-size:14px;line-height:1.6;color:#466257}
+#journal .best{font-weight:bold;color:#256546}
+#journal .species{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.species button{flex-direction:column;background:#eef4e6;border-radius:18px;height:auto;white-space:normal;padding:12px;gap:5px}
+.species button:hover{background:#d9efc3}
+.species .portrait{font-size:33px}
+.species small{font-size:13px;margin:0;letter-spacing:-.035em;line-height:1.5;font-weight:500;color:#486154;white-space:normal}
+#journal .summary{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 6px;border-radius:20px;background:#163f35;color:#daebcf;text-align:center;font-size:13px}
+.summary b{display:block;margin-top:5px;color:#fff;font-size:clamp(16px,4vw,21px)}
+.splits{max-height:160px;overflow:auto;margin:10px 0 18px}
+.splits div{display:flex;justify-content:space-between;border-block-end:1px solid #dbe3d6;padding:9px}
+#journal .mainAction{background:#17473a;color:#fff;width:100%;height:44px}
+#journal .secondary{margin:5px auto -9px}
+.shareText{width:100%;padding:12px;font-size:16px;user-select:text}
+#cropGuide{position:absolute;box-shadow:0 0 0 200vmax #0617109c;outline:1px solid #fffe;pointer-events:none}
+#photo{background:#fffef8f7;font-size:14px;gap:6px;padding:10px 14px;max-width:min(96vw,1050px);max-height:45dvh;overflow:auto;bottom:var(--safe)}
+#photo button{padding:0 12px}
+#photo #stamp{width:17px;height:17px}
+#photo #shutter{background:#153f34;color:white}
+#photo #shareView,#photo #spots{background:#e8f2df}
+#spotList{top:var(--safe);left:50%;transform:translateX(-50%);padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;width:max-content;max-width:94vw;gap:6px}
+#spotList b{padding:0 10px}
+#spotList button{background:#eaf4de}
+#difficulty{top:130px}
+#difficulty button{height:34px}
+#difficulty button[aria-pressed=true]{background:#194635;color:#fff}
+#gameStats{display:block;margin:0 0 17px;color:#315b49;font-size:14px}
+#kickoff #matchOverlay>div{max-width:90vw}
+@media(min-width:701px) and (max-width:1259px){#where{top:139px}}
+@media(max-width:700px){
+ body:not(.onTrail):not(.observing):not(.onBridge):not(.running):not(.inRide) header{top:10px;padding:9px 13px}
+ header small{display:none}
+ #controls{top:61px;left:3%;right:3%;gap:5px}
+ #controls #audioToggle{top:-50px;height:39px}
+ #clock{height:37px}
+ body:is(.fastDay,.synced) #clock #hour{flex:1;min-width:36px}
+ body nav.bar{bottom:var(--safe);width:94vw;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;scroll-snap-type:x proximity;padding:5px}
+ body nav.bar button{flex-shrink:0;font-size:14px;padding-inline:13px;scroll-snap-align:center}
+ #where{top:154px}
+ body #runner:not([hidden]){top:auto;bottom:150px;max-height:calc(100dvh - 165px);z-index:7;left:3%;width:94vw}
+ body:has(#runner:not([hidden])) :is(aside,#controls,header){display:none}
+ #albumOpen{bottom:238px}
+ body:not(.observing):not(.onBridge) #returnWalk{top:156px;height:36px;left:3%;font-size:13px}
+ body:has(#returnWalk:not([hidden])) #where{display:none}
+ body #photo{padding:9px;gap:5px;font-size:13px}
+ #photo button{font-size:13px;height:37px}
+ #photo label input[type=range]{width:23vw}
+ body:is(.onTrail,.onBridge,.inRide) #msg{top:70px;max-width:90vw}
+ body:is(.onTrail,.onBridge) aside{top:35%}
+ body.onTrail #trailTools{bottom:77px}
+ body.onTrail #trailTools button{font-size:13px;padding-inline:10px}
+ body.onTrail #joystick{bottom:146px;width:95px;height:95px}
+ body.onTrail #joystick span{top:24px;left:24px}
+ body.onTrail #jump{bottom:150px}
+ #mapCard{bottom:138px}
+ body.onTrail:has(#mapCard:not([hidden])) :is(#joystick,#jump,aside,#msg){display:none}
+ #difficulty{top:115px}
+ #kickoff #commands{bottom:var(--safe)}
+ body.playing #joystick{bottom:var(--safe)}
+ body:has(#places:not([hidden])) #places{max-height:min(34dvh,370px)}
+ body:has(#places:not([hidden])) #markerLayer button{font-size:12px}
+ body:has(#places:not([hidden])) #markerLayer{z-index:1}
+ #spotList b{flex-basis:100%;text-align:center}
+}
+@media(max-height:710px) and (max-width:700px){
+ body #panel:not(.expanded){bottom:149px;top:auto;max-height:139px;padding:7px}
+ body #panel:not(.expanded) .guideTop{display:none}
+ body #panel:not(.expanded) #picks strong{display:none}
+ body #panel:not(.expanded) #picks button{padding:3px}
+ body #panel:not(.expanded) #moreFun{height:33px;margin-top:3px}
+ body #panel.expanded,body #places{top:auto;bottom:149px;max-height:calc(100dvh - 310px)}
+ body:not(.onTrail) #msg{top:155px}
+ body #runner #course{height:85px;padding:14px 21px}
+ #course .route{height:62px}
+ #course strong{display:none}
+}
+@media(max-height:560px) and (min-width:590px){
+ body:has(#runner:not([hidden])) #runner{position:absolute;top:3dvh;left:50%;bottom:auto;transform:translateX(-50%);max-height:94dvh;width:min(640px,95vw);z-index:8;display:grid;grid-template-columns:36% 64%}
+ #runner #course{height:100%;padding:30px 15px}
+ #runner #course .route{width:85%;height:42%;top:48%;left:8%}
+ #runner #paceBody{max-height:94dvh;padding:13px 15px;overflow:auto}
+ #runner #startRun{height:38px;margin-top:7px}
+ #runner #paceDial{margin:5px auto}
+ #runner #cancelRun{z-index:5}
+ body:has(#runner:not([hidden])) :is(aside,#controls,header,nav,#parkMenu){display:none}
+ body:has(#rideInfo:not([hidden])) aside{top:115px;bottom:auto;right:12px}
+ body:has(#rideInfo:not([hidden])) aside :is(#north,div.bar){display:none}
+ body:has(#rideInfo:not([hidden])) aside>div.bar:last-child{display:flex}
+ body.inRide:has(#rideInfo:not([hidden])) aside{top:var(--safe);left:var(--outer);right:auto}
+ body:not(.inRide) #rideInfo{right:2%;bottom:77px;width:46vw}
+ body:not(.inRide) #rideInfo button{min-width:0}
+ #where{display:none}
+ #albumOpen{left:28px;top:120px;bottom:auto;transform:none}
+ body.observing #albumOpen{left:50%;top:auto;bottom:69px;transform:translateX(-50%)}
+ #difficulty{top:52px;left:50%;transform:translateX(-50%)}
+ #difficulty button{height:29px;font-size:13px}
+ #trailTools{bottom:75px}
+ #mapCard{top:var(--safe);bottom:auto}
+ body.onTrail #msg,body.inRide #msg{top:12px}
+ body.onTrail aside{top:69px}
+ body.onTrail #jump,body.onTrail #joystick{bottom:63px}
+ body.onTrail:has(#mapCard:not([hidden])) #msg{display:none}
+ body:not(.onTrail,.inRide,.running) #panel,body #places{top:80px}
+ body:has(#panel:not([hidden]),#places:not([hidden])) header{display:none}
+ #stats .route{height:32px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Keep action bars clear at narrow heights and with localized text. */
+body:is(.onTrail,.inRide,.onBridge,.running,.observing) #controls #audioToggle{position:static;inset:auto}
+body.inRide:not(.capturing) aside>div.bar:last-child{display:flex!important}
+#kickoff #matchOverlay #gameStats{color:#d8eecf}
+#sceneActions:not(.walkModes){width:max-content}
+#sceneActions:not(.walkModes) span{white-space:normal;text-align:center}
+@media(max-width:700px){
+ body:not(.observing) #albumOpen{bottom:248px}
+ body:not(.observing):has(#sceneActions:not([hidden])) #sceneActions:not(.walkModes){width:calc(94vw - 51px);left:3%;transform:none;gap:4px}
+ body:not(.observing):has(#sceneActions:not([hidden])) #sceneActions:not(.walkModes) button{padding-inline:9px;font-size:13px}
+ #controls #hour{min-width:55px}
+ #albumOpen{padding-inline:12px}
+ body:is(.onTrail,.onBridge) aside{bottom:auto}
+ body.onTrail #mapCard~#returnWalk{display:none}
+ body:has(#sceneActions:not([hidden])):not(.observing) #albumOpen{left:calc(50% - 25px)}
+}
+@media(max-height:560px) and (min-width:590px){
+ body #runner #course{justify-content:flex-start;align-items:flex-start;border-radius:24px 0 0 24px}
+ body #runner #course .route{top:52%;transform:none;left:8%;right:auto;height:40%}
+ body.inRide aside>div.bar:last-child{display:flex!important}
+ body:has(#rideInfo:not([hidden])):not(.inRide) aside{top:116px;right:6px;height:54px}
+ #rideInfo #rideChoices{width:100%}
+ #albumOpen{top:118px;bottom:auto}
+ body:not(.observing) #sceneActions:not(.walkModes){bottom:88px;left:auto;right:2%;transform:none;max-width:49vw;flex-wrap:wrap;justify-content:center}
+ body:not(.observing) #sceneActions:not(.walkModes) span{flex-basis:100%}
+ body:has(#sceneActions:not([hidden])):not(.observing,.onTrail) aside{display:none}
+}
+@media(max-width:345px){
+ body:not(.observing):has(#sceneActions:not([hidden])) #sceneActions:not(.walkModes) button{padding-inline:6px;font-size:12px}
+}
+
+
+#lastShot{position:absolute;top:var(--safe);right:var(--outer);z-index:3;box-shadow:var(--elev);background:#fffef8f5;color:#173f32;height:44px;font-size:13px;padding:5px 15px 5px 5px}
+#lastShot img{height:34px;width:34px;object-fit:cover;border-radius:50%}
+body.clean #lastShot,body:has(#spotList:not([hidden])) #lastShot{display:none}
+#journal img.shotImage{display:block;margin:auto;max-width:100%;max-height:60dvh;user-select:auto;touch-action:auto;-webkit-touch-callout:default}
+

@@ -1,13 +1,17 @@
-import {outdoors,runSound} from './outdoors.js'
-import {football} from './football.js?v=menu1'
-import {guide} from './guide.js?v=jump1'
+import {visitors,summerSound} from './seasons.js?v=26'
+import {exploration,names} from './explore.js?v=26'
+import {postcard,presetDate} from './postcard.js?v=26'
+import {memories,read,write,decodeView} from './keepsakes.js?v=26'
+import {outdoors,runSound} from './outdoors.js?v=26'
+import {football} from './football.js?v=26'
+import {guide} from './guide.js?v=26'
 import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=play1'
 import {createTraffic} from './traffic.js?v=play1'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
 import {soundscape,zooSounds} from './soundscape.js?v=zoo2'
-import {waterside} from './life.js'
-import {createPond} from './pond.js'
-import {software} from "./soft.js?v=day1"
+import {waterside} from './life.js?v=26'
+import {createPond} from './pond.js?v=26'
+import {software} from "./soft.js?v=26"
 import * as T from './three.js'
 import {OrbitControls} from './orbit.js'
 const $=s=>document.querySelector(s), V=(...p)=>new T.Vector3(...p),pi=Math.PI,tau=2*pi,{cos,sin}=Math
@@ -65,9 +69,9 @@ B(0x63635f,X+.27,.062,Z-.26,w+.7,.048,d+.76)
 B(c,X,h/2,Z,w,h,d)
 B(pick([0x757b7b,0x82817a,0xaca79f,0x777873]),X,h+.06,Z,w+.09,.13,d+.09)
 if(!far||flat){
-B(0xbab7b0,X+.7,h+.33,Z-.55,1.11,.46,1.18)
-for(let a=.6;a<h-.12;a+=.93)B(0x636e73,X,a,Z,w*.79,.32,d+.032)
-if(flat)for(let a=.6;a<h-.12;a+=.93)B(0x67737b,X,a,Z,w+.03,.29,d*.77)}
+B(0xbab7b0,X+.7,h+.33,Z-.55,1.11,.46,1.18).userData.detail=true
+for(let a=.6;a<h-.12;a+=.93)B(0x636e73,X,a,Z,w*.79,.32,d+.032).userData.detail=true
+if(flat)for(let a=.6;a<h-.12;a+=.93)B(0x67737b,X,a,Z,w+.03,.29,d*.77).userData.detail=true}
 }}
 seed=old}
 outskirts()
@@ -123,6 +127,7 @@ g.beginPath();g.ellipse(X+rand()*15-7,Y+rand()*13-6,1.1+rand()*2.5,2+rand()*5,(X
 }}}
 let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
 return {map,data:r.cpu?g.getImageData(0,0,384,384).data:null}}
+const groves=[]
 let sprites=Array.from({length:5},(_,i)=>canopy(i)),forest=[],shadeData=new Float32Array(321*241)
 function outsidePark(x,z){return (x<0&&z>5&&z>39+x*.6)||(x< -21&&z< -13&&z< -42-x*.54)||(x>29&&z> -4&&x+z*.44>47)}
 function tree(x,z,h,pink=false){
@@ -160,7 +165,7 @@ let chosen='',skyDate='',sunrise=360,sunset=1140
 function dateInfo(){
  const today=new Date(Date.now()+32400000).toISOString().slice(0,10)
  const date=chosen||today.slice(0,5)+seasonDates[season]
- return {date,weekday:chosen||today}
+ return {date,weekday:date}
 }
 function lightHomes(){
  const h=minutes<240?minutes+1440:minutes
@@ -237,14 +242,14 @@ let plane=new T.PlaneGeometry(1,1),dummy=new T.Object3D
 for(let i=0;i<5;i++){
 let list=forest.filter(q=>q.tex===i),mat=new T.MeshLambertMaterial({emissive:0x0b0c09,map:sprites[i].map,side:T.DoubleSide,alphaTest:.44})
 let mesh=new T.InstancedMesh(plane,mat,list.length*4)
-mesh.userData.trees=list;mesh.castShadow=true;mesh.receiveShadow=true
+groves.push(mesh);mesh.userData.trees=list;mesh.castShadow=true;mesh.receiveShadow=true
 list.forEach(({x,y,z,h,w,turn},j)=>{
 for(let k=0;k<4;k++){
 dummy.position.set(x,y+h*(k===3?.65:.5),z);dummy.scale.set(w,k===3?w*.88:h,1)
-dummy.rotation.set(k===3?-pi/2:.14,turn+k*pi/3,0,'YXZ');dummy.updateMatrix();mesh.setMatrixAt(j*4+k,dummy.matrix)}});scene.add(mesh)}}
+dummy.rotation.set(k===3?-pi/2:.14,turn+k*pi/3,0,'YXZ');dummy.updateMatrix();mesh.setMatrixAt(j+k*list.length,dummy.matrix)}});scene.add(mesh)}}
 function tintTrees(){
 scene.children.forEach(o=>{if(!o.userData.trees)return
-o.userData.trees.forEach(({species},j)=>{for(let k=0;k<4;k++)o.setColorAt(j*4+k,leaves[species].color)})
+o.userData.trees.forEach(({species},j)=>{for(let k=0;k<4;k++)o.setColorAt(j+k*o.userData.trees.length,leaves[species].color)})
 o.instanceColor.needsUpdate=true})}
 // Entrance and fountain
 function gate(x,z,s,rot){
@@ -542,10 +547,10 @@ if(!p.visible||home<=0)continue
 function fauna(){
 if(!zooOpen())return
 for(let {p,type,x,z,legs,nose,ears,tail,neck} of beasts){
-let a=t*.42+type
-if(type===3){p.rotation.y=0;p.position.set(x+1.44*sin(t*.92),2.28-.4*cos(1.23*sin(t*.92)),z);p.rotation.z=.41*sin(t*3);continue}
-if(type===4){p.position.set(x+2.9*sin(a),.12+.37*sin(3*a),z+cos(a));p.rotation.y=Math.atan2(2.9*cos(a),-sin(a));p.rotation.x=-.32*cos(3*a);continue}
-if(type===5){p.position.set(x+.55*sin(a),.17,z+.41*cos(a));p.rotation.y=.61*sin(a);p.children.forEach((o,j)=>o.position.y=.027*Math.abs(sin(t*4+j)));continue}
+let a=t*.42+type+.37*sin(t*.41+type)
+if(type===3){p.rotation.y=0;p.position.set(x+1.44*sin(t*.92),2.28-.4*cos(1.23*sin(t*.92)),z);p.rotation.z=.41*sin(t*3);p.rotation.y=.64*sin(t*.58);p.position.y+=.31*Math.pow(Math.max(0,cos(t*1.1)),9);continue}
+if(type===4){p.position.set(x+2.9*sin(a),.12+.37*sin(3*a),z+cos(a));p.rotation.y=Math.atan2(2.9*cos(a),-sin(a));p.rotation.x=-.32*cos(3*a);p.rotation.z=.5*sin(a*2);if(sin(3*a)>.92&&sin(a*6)>0)p.position.y+=.23*sin(a*6);continue}
+if(type===5){p.position.set(x+.55*sin(a),.17,z+.41*cos(a));p.rotation.y=.61*sin(a);p.children.forEach((o,j)=>{o.position.y=.027*Math.abs(sin(t*4+j));o.rotation.y=.45*sin(t*.61+j*3);o.rotation.x=.18*Math.max(0,sin(t*.72+j))});continue}
 let rest=type===2?T.MathUtils.smoothstep(sin(t*.4),-.55,.25):0
 p.position.set(x+(type===0?.52:1.19)*sin(a),.17-.12*rest,z+.49*cos(a))
 p.rotation.y=type===0?-.74+.47*sin(a):Math.atan2(1.1*cos(a),-.49*sin(a))
@@ -564,7 +569,7 @@ let x=-22+rand()*11,z=-21+rand()*3
 B(pick([white,red,yellow,blue]),x,.08,z,1.84,.09,1.2)
 S(pick([ink,red,blue]),x,.25,z,.35,.41,.38);S(0xf5b486,x,.55,z,.21,.21,.21)
 C(pick([red,yellow,blue]),x+1,1.42,z,1.79,.47);D(white,x+1,.7,z,.04,1.4)}
-const lamps=[],readers=[]
+const lamps=[],readers=[],benches=[]
 for(let i=0;i<76;i++){
 let c=i<46?loop:walk,u=i<46?i/46:(i-46)/30,p=group(0,0,0);orient(p,c,u);p.translateX(i<46?1.25:1.66);p.scale.setScalar(.54);if(Math.abs(p.position.x+22)<2&&p.position.z>24)p.visible=false
 if(habitats.some(([x,z,w,h])=>((p.position.x-x)/w)**2+((p.position.z-z)/h)**2<.29))p.visible=false
@@ -580,7 +585,22 @@ for(let z of [1.47,1.77]){
  B(ink,-.26,.73,z,.6,.18,.18,sitter);B(ink,-.5,.44,z,.17,.61,.18,sitter);B(0x514944,-.56,.14,z,.32,.14,.19,sitter)
  beam(coat,V(0,1.26,z),V(-.29,.89,z),.14,sitter);S(0xe4b58b,-.34,.89,z,.14,.15,.144,sitter)}
 B(0xffebc9,-.42,.96,1.62,.26,.038,.42,sitter).rotation.z=-.45}
-if(i%3===0&&Math.abs(p.position.x+22)>3){for(let j of [1,2.2])B(ink,0,.24,j,.58,.49,.12,p);B(wood,0,.6,1.6,.82,.22,2,p);B(wood,.39,.9,1.6,.15,.8,2,p)}}
+if(i%3===0&&Math.abs(p.position.x+22)>3){
+if(p.visible){
+ const point=p.localToWorld(V(0,0,i%6?1.6:1.05)),dir=V(-1,0,0).applyQuaternion(p.quaternion)
+ benches.push({point,dir})
+}
+for(let j of [1,2.2])B(ink,0,.24,j,.58,.49,.12,p);B(wood,0,.6,1.6,.82,.22,2,p);B(wood,.39,.9,1.6,.15,.8,2,p)}}
+// Legible two-board timber fingerposts at trail junctions.
+for(const [x,z,angle,a,b] of [[-31.4,.43,-1.3,'← 벚꽃길','음악분수 ↑'],[-17,5.46,-1.7,'생태연못 →','동물원 ↑'],[8.1,8.8,-1,'팔각당 ←','축구장 →'],[21,-7.8,-1.65,'놀이동산 ↑','축구장 →'],[25.9,5.2,.3,'← 동물원','축구장 ↑']]){
+ const post=group(x,.07,z);post.rotation.y=angle
+ D(wood,0,.58,0,.075,1.16,post)
+ for(let j=0;j<2;j++){
+  const y=1.075-.2*j
+  B(wood,0,y,.045,.85,.185,.046,post)
+  label([a,b][j],0,y,.073,.83,.17,post,j?'#835b32':'#245044')
+ }
+}
 const shore=waterside({scene,cam,pond,forest,leaves,lamps,group,S,D,B,beam,V,glow})
 let umbrellas=[],queues=[]
 for(let j=0;j<12;j++){
@@ -608,13 +628,13 @@ for(let i=17;i<107;i++){
 let p=group(0,0,0,scene),c=pick([red,blue,yellow,white,ink,0xf988ab]),legs=[]
 p.scale.setScalar(i>=90?.24:.29+rand()*.135)
 let umbrella=group(0,0,0,p);umbrellas.push(umbrella);D(ink,.31,1.62,0,.045,1.75,umbrella);C(c,.31,2.46,0,2.65,.66,umbrella)
-let stroller=i%13===0&&i<90
+let stroller=i%13===0&&i<90;p.userData.bulky=stroller||i%11===0
 if(stroller){
  B(blue,0,.62,1,.96,.48,1.14,p);S(0xeac195,0,.91,1,.4,.42,.4,p);S(0xb6ccc5,0,1.06,.79,1,.51,.68,p)
  for(let j of [-.43,.43]){
  beam(ink,V(j,.92,.36),V(j,.27,1.34),.06,p)
  for(let k of [.67,1.34])S(ink,j,.21,k,.22,.4,.4,p)}}
-D(c,0,.91,0,.54,.63,p)
+p.userData.coatColor=c;D(c,0,.91,0,.54,.63,p)
 p.userData.arms=[]
 for(let j of [-1,1]){
  let arm=group(j*.31,1.14,0,p);arm.rotation.z=j*.12
@@ -627,6 +647,7 @@ for(let k of [-1,1]){
  B(ink,0,-.29,0,.18,.57,.21,hip);B(0xeee8d5,0,-.59,.045,.19,.112,.31,hip)}
 if(i%11===0){D(white,.41,2,0,.035,2,p);S(red,.41,3,0,.78,1,.76,p)}
 people[i]={p,legs,c:i>=84?walk:i%2?loop:walk,start:i>=90?.26+Math.floor((i-90)/2)*.005:rand(),rate:i>=90?.003:i%5?.003:.007,side:i>=90?(i%2?.29:-.29):rand()*.86-.43}}
+const woodland=visitors({people,scene,cam,group,V,B,D,S,ink,white,wood,readers,loop,orient})
 const moments=outdoors({group,B,S,D,scene,loop,walk,orient,wood,ink,white,beasts})
 const roofMats=new Map()
 for(let i=84;i<90;i+=2){
@@ -637,13 +658,15 @@ function registerRoof(m){let copy=m.clone();roofMats.set(m,copy);return copy}
 for(let o of world.children){if(o.isMesh&&o.geometry===box&&o.scale.y<.17&&o.position.y>.8&&o.scale.x>1.6&&o.scale.z>1.4)o.material=roofMats.get(o.material)||registerRoof(o.material)}
 world.updateMatrixWorld(true);world.traverse(o=>o.userData.fixed=true)
 let batches=new Map
+const trim=[]
 world.traverse(o=>{if(!o.isMesh||o.material.map)return;if(!o.parent.visible){o.visible=false;return}
-let k=o.geometry.uuid+(leaves.includes(o.material)||o.material===grass||o.material===glow||windowsLit.includes(o.material)||o.material===mat(path)||[...roofMats.values()].includes(o.material)?o.material.uuid:'')
+let k=(o.userData.detail?'detail':'')+o.geometry.uuid+(leaves.includes(o.material)||o.material===grass||o.material===glow||windowsLit.includes(o.material)||o.material===mat(path)||[...roofMats.values()].includes(o.material)?o.material.uuid:'')
 if(!batches.has(k))batches.set(k,[]);batches.get(k).push(o)})
 for(let arr of batches.values()){
 if(arr.length<2)continue
 let a=arr[0],same=arr.every(o=>o.material===a.material),m=new T.InstancedMesh(a.geometry,same?a.material:mat(0xffffff),arr.length)
 arr.forEach((o,i)=>{m.setMatrixAt(i,o.matrixWorld);if(!same)m.setColorAt(i,o.material.color);o.removeFromParent()})
+if(a.userData.detail)trim.push(m)
 m.userData.fixed=true;m.castShadow=m.receiveShadow=true;scene.add(m)}
 let flakes=new T.BufferGeometry(),pos=new Float32Array(1200*3)
 for(let i=0;i<pos.length;i+=3){pos[i]=rand()*100-50;pos[i+1]=rand()*22;pos[i+2]=rand()*65-33}
@@ -683,7 +706,8 @@ mat(0x636767).color.set(weather===2?0x384557:frost?0xc7d3d6:0x636767)
 mat(path).color.set(weather===2?0x847f78:frost?0xd5d9db:0xc8bbaa)
 
 }
-let footfalls,weather=0,lap=false,audioCtx,volume,spatial,calls,ambience,birdTimer=0,skyColor='#d4dee3'
+let synced=false
+let cicadas,snowLoad=0,footfalls,weather=0,lap=false,audioCtx,volume,spatial,calls,ambience,birdTimer=0,skyColor='#d4dee3'
 const climates=['맑음','흐림','비','눈','안개'],wet=$('#air'),paint=wet.getContext('2d')
 let weatherBtns=buttons('#climates',climates.join(' '),i=>{weather=i;mark(weatherBtns,i);$('#climate').innerHTML=icon(climates[i])+climates[i];document.body.dataset.weather=i;seasons[season].click();lighting()})
 mark(weatherBtns,0);$('#climate').innerHTML=icon('맑음')+'맑음'
@@ -702,7 +726,30 @@ function alignSky(){
 }
 new MutationObserver(alignSky).observe(skyPanel,{attributes:true,attributeFilter:['hidden']})
 window.addEventListener('resize',alignSky)
-$('#lap').onclick=()=>{lap=!lap;$('#lap').classList.toggle('active',lap);$('#lap').setAttribute('aria-pressed',lap);$('#lap svg').innerHTML=lap?'<path d="M6 6h12v12H6z"/>':'<path d="M3 5v14l9-7zM12 5v14l9-7z"/>';$('#lap span').textContent=lap?'타임랩스 종료':'하루 타임랩스';if(lap&&paused)$('#pause').click()}
+function normalTime(){
+ if(lap)$('#lap').click()
+}
+function seoulTime(){
+ const now=new Date(Date.now()+32400000)
+ const date=now.toISOString().slice(0,10)
+ if(date!==chosen){$('#visitDate').value=date;$('#visitDate').onchange()}
+ minutes=now.getUTCHours()*60+now.getUTCMinutes()+now.getUTCSeconds()/60
+ synced=true
+}
+function clockUI(){
+ const b=$('#speed')
+ b.textContent=lap?'타임랩스 종료':synced?'서울 · 실시간':speed+'×'
+ b.title=lap?'타임랩스 종료':synced?'공원 시간으로 전환':'공원 시간 배속'
+ document.body.classList.toggle('fastDay',lap)
+ document.body.classList.toggle('synced',synced)
+}
+$('#seoulNow').onclick=()=>{
+ normalTime();speed=1;if(paused)$('#pause').click()
+ dayChoice.value='auto';seoulTime();setHours();lighting();clockUI();skyPanel.hidden=true
+ notes.toast('서울 시각에 맞췄어요 · 날씨는 직접 선택')
+}
+function manualTime(){if(synced){synced=false;clockUI()}}
+$('#lap').onclick=()=>{manualTime();lap=!lap;clockUI();$('#lap').classList.toggle('active',lap);$('#lap').setAttribute('aria-pressed',lap);$('#lap svg').innerHTML=lap?'<path d="M6 6h12v12H6z"/>':'<path d="M3 5v14l9-7zM12 5v14l9-7z"/>';$('#lap span').textContent=lap?'타임랩스 종료':'하루 타임랩스';if(lap&&paused)$('#pause').click()}
 const audioToggle=$('#audioToggle')
 let soundEnabled=false
 audioToggle.onclick=async()=>{
@@ -710,7 +757,7 @@ if(!audioCtx){
 audioCtx=new AudioContext();volume=audioCtx.createGain();volume.gain.value=0;volume.connect(audioCtx.destination);footfalls=runSound(audioCtx,volume)
 let buf=audioCtx.createBuffer(1,audioCtx.sampleRate*3,audioCtx.sampleRate),a=buf.getChannelData(0)
 for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
-let n=audioCtx.createBufferSource();n.buffer=buf;n.loop=true;ambience=audioCtx.createBiquadFilter();ambience.type='lowpass';n.connect(ambience);ambience.connect(volume);spatial=soundscape(audioCtx,n,song,volume);calls=zooSounds(audioCtx,volume,beasts);n.start()}
+let n=audioCtx.createBufferSource();n.buffer=buf;n.loop=true;ambience=audioCtx.createBiquadFilter();ambience.type='lowpass';n.connect(ambience);ambience.connect(volume);spatial=soundscape(audioCtx,n,song,volume);calls=zooSounds(audioCtx,volume,beasts);cicadas=summerSound(audioCtx,n,volume);n.start()}
 await audioCtx.resume()
 const on=soundEnabled=!soundEnabled
 for(const b of [$('#stepsAudio'),audioToggle])b.setAttribute('aria-pressed',on)
@@ -734,9 +781,14 @@ const audible=(atZoo||onFoot||closeZoom)&&zooOpen()&&!paused&&!tabHidden&&soundE
 calls.update(listener,right,audible,observed,atZoo)
 spatial.update(listener,right,t,player.hidden&&showMusic,paused,song.muted?0:+gain.value/100,weather)
 ambience.frequency.setTargetAtTime(weather===2?4200:!player.hidden?2200:460+160*sin(t*.78),now,.12)
+cicadas(day&&season===1&&soundEnabled&&!paused&&weather<2&&!tabHidden,t)
+if(walkingNow&&!paused&&soundEnabled&&!tabHidden){
+ const paved=paths.slice(1).some(([line,w])=>line.some(v=>(v.x-walking.x)**2+(v.z-walking.z)**2<(w*.5+.15)**2))
+ footfalls(stepPhase,560,paved,true,season===2,weather===3||season===3)
+}
 if(mode===3&&!paused&&!tabHidden&&soundEnabled){
  const u=runMeters/runLength%1
- footfalls(steps,secondsPerKm,u<.082||u>.93||u>.37&&u<.48)
+ footfalls(steps,secondsPerKm,u<.082||u>.93||u>.37&&u<.48,false,season===2,weather===3||season===3)
 }
 if(now>birdTimer&&day&&weather!==2&&soundEnabled){
 birdTimer=now+(listener.distanceTo(V(-22,0,11))<7?1.8:3)+rand()*4
@@ -751,17 +803,19 @@ paint.strokeStyle='#e5f4ff88';paint.fillStyle='#ffffffcb';paint.beginPath()
 for(let [a,b,c] of specks){let x=((a+t*(rain?.105:.017)+.024*sin(t+b*10))%1)*W,y=((b+t*(rain?1.14:.102)*(.63+c))%1)*H
 if(rain){paint.moveTo(x,y);paint.lineTo(x+c*2,y+6+c*12)}else{paint.moveTo(x+2,y);paint.arc(x,y,.48+c*1.49,0,tau)}}
 rain?paint.stroke():paint.fill()}}
+const focusTree=new T.Vector2(999,999)
 let wind={value:0}
 for(let mesh of scene.children.filter(o=>o.userData.trees))mesh.material.onBeforeCompile=shader=>{
 shader.uniforms.breeze=wind
-shader.vertexShader='uniform float breeze;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x+=uv.y*uv.y*(0.026*sin(breeze+instanceMatrix[3].x+instanceMatrix[3].z*0.3)+0.009*sin(2.1*breeze+uv.x*6.0));')}
+shader.uniforms.focusTree={value:focusTree}
+shader.vertexShader='uniform vec2 focusTree; uniform float breeze;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vec2 ft=instanceMatrix[3].xz-focusTree; vec2 eye=cameraPosition.xz-focusTree; float along=clamp(dot(ft,eye)/max(.01,dot(eye,eye)),0.,1.); if(focusTree.x<100. && length(ft-eye*along)<2.25 && along<.72)transformed*=0.; transformed.x+=uv.y*uv.y*(0.026*sin(breeze+instanceMatrix[3].x+instanceMatrix[3].z*0.3)+0.009*sin(2.1*breeze+uv.x*6.0));')}
 let birds=[]
 for(let j=0;j<9;j++){let b=group(0,0,0,scene);S(0x37464a,0,0,0,.19,.14,.48,b)
 for(let k of [-1,1]){let wing=group(0,0,0,b);S(0x34404a,k*.29,0,0,.66,.06,.22,wing)}birds.push(b)}
 
 let settingDate=false
 let seasons=buttons('#seasons','봄 여름 가을 겨울',i=>{
-if(!settingDate&&i!==season)chosen=''
+if(!settingDate&&i!==season){chosen='';manualTime();dayChoice.value='auto'}
 season=i;mark(seasons,i)
 $('#visitDate').value=dateInfo().date
 $('.skyDate label').textContent=chosen?'방문일':['봄','여름','가을','겨울'][i]+' 기준일'
@@ -770,7 +824,7 @@ leaves.forEach((m,j)=>m.color.set(colors[j]));tintTrees();grass.color.set([0x95a
 seasons[0].click()
 seasons.forEach(b=>b.addEventListener('click',()=>{lighting();setHours()}))
 $('#visitDate').onchange=()=>{
- const selected=chosen=$('#visitDate').value
+ manualTime();const selected=chosen=$('#visitDate').value
  if(!selected)$('#visitDate').value=dateInfo().date
  dayChoice.value='auto'
  settingDate=true
@@ -796,9 +850,9 @@ top.lerp(new T.Color(0x788b9b),[0,.58,.9,.3,.51][weather]*f);bottom.lerp(new T.C
 skyColor='#'+top.getHexString()
 scene.fog.color.copy(bottom);document.body.style.background='linear-gradient(#'+top.getHexString()+',#'+bottom.getHexString()+' 80%)';document.body.classList.toggle('night',f<.45)
 lightHomes();glow.color.set(f<.6?0xffdd68:0xfff4da);mist.color.set(f<.6?0x7aebff:0xa8d2d8)}
-lighting();$('#hour').oninput=e=>{minutes=+e.target.value;lighting()}
-$('#pause').innerHTML=icon('정지');$('#pause').onclick=()=>{if(mode===3)tickRun();paused=!paused;$('#pause').innerHTML=icon(paused?'재생':'정지');$('#pause').title=paused?'재생':'일시정지';soundTrack()}
-$('#speed').onclick=()=>{speed=speed===4?1:speed*2;$('#speed').textContent=speed+'×'}
+lighting();$('#hour').oninput=e=>{manualTime();normalTime();minutes=+e.target.value;lighting()}
+$('#pause').innerHTML=icon('정지');$('#pause').onclick=()=>{if(mode!==3)manualTime();if(mode===3)tickRun();paused=!paused;$('#pause').innerHTML=icon(paused?'재생':'정지');$('#pause').title=paused?'재생':'일시정지';soundTrack()}
+$('#speed').onclick=()=>{if(lap)return normalTime();if(synced)return manualTime();speed=speed===4?1:speed*2;clockUI()}
 $('#save').innerHTML=icon('저장')
 const song=$('#waltz'),player=$('#player'),gain=$('#gain')
 let songWanted=false,showMusic=false,showWater=false,preview=false,stageName=''
@@ -822,7 +876,7 @@ function updateShow(){
  if(!player.hidden)soundTrack()
 }
 $('#program').onclick=()=>{
- preview=!preview;songWanted=true
+ normalTime();preview=!preview;songWanted=true
  if(paused&&preview)$('#pause').click()
  updateShow()
 }
@@ -843,7 +897,7 @@ $('#musicSwitch').hidden=!showMusic
 $('#nowPlaying').textContent=!showMusic?(showWater?'10분간 물줄기만 가동':'음악분수 · 쉬는 시간'):(preview?'미리보기':'음악분수')+(off?' · 재생 대기':' · 연주 중')}
 song.onpause=song.onplay=musicUI
 function soundTrack(){
-if(!showMusic||!songWanted||paused||player.hidden){song.pause();musicUI();return}
+if(photo||!showMusic||!songWanted||paused||player.hidden){song.pause();musicUI();return}
 song.play().catch(()=>{if(song.paused)musicUI()})}
 function concert(active){
 if(active&&!player.hidden)return
@@ -866,18 +920,23 @@ let round=section===0?cos(phase*2-beat*pi/3):section===1?sin(phase*3+beat*pi/3):
 p.scale.y=i===48?3.35+2.8*bar+1.15*pulse:i<24?2.35+1.42*round+.72*pulse:3.22-1.55*round+bar})
 if(performing)mist.color.setHSL(.5+.085*sin(beat*pi/12),.6,.64+.21*bar)}
 
+let sharedPose=false,seated=null,walkBack=null,walkingNow=false,stepPhase=0,tipUntil=0
 let view=0,move=null,mode=-1,elapsed=0,found=new Set(),ride=0
 const views=[[0,0,0,139,.645,-.46],[-42,2,1,27,.248,-1.17],[-24,.34,-5,25,.56,-.21],[14,1,11,62,.82,-.12],[29,4,-18,44,.55,.2],[12,3,-7,23,.44,-.51],[-1,1.7,8,20,.39,.31],[0,0,0,160,1.569,0],[-36,1.7,-13,23,.4,.06],[-18,1,-1,16,.4,.45],[-8,1,4,21,.55,.1],[-21.8,.08,11.22,23,.97,.32],[46,1,-17,17,.35,1.82],[-48.6,.88,3.9,24,.79,-.41],[48,1,-22,21,.48,.61],[-62,3,-4,26,.43,.17],[-49.6,.8,9.65,35,.82,-1.03],[33,.24,16,21,.86,.12]]
 function go(i,instant=false){
-view=i;concert(i===2);$('#pondHint').hidden=i!==11;document.body.classList.toggle("closeup",view!==0&&view!==7);mark(nav,i);let [x,y,z,d,a,b]=views[i];d*=i===17?Math.max(1.16,1.9/cam.aspect):i===0? Math.max(1.92,2.96/cam.aspect):i===7?Math.max(1.8,2.52/cam.aspect):Math.max(1.34,1.66/cam.aspect)
+if(i!==0&&i!==7)normalTime()
+view=i;concert(i===2);$('#pondHint').hidden=i!==11;document.body.classList.toggle("closeup",view!==0&&view!==7);mark(nav,i)
+if(nav[i]&&innerWidth<=700)nav[i].scrollIntoView({block:'nearest',inline:'nearest'})
+let [x,y,z,d,a,b]=views[i];d*=i===17?Math.max(1.16,1.9/cam.aspect):i===0? Math.max(1.92,2.96/cam.aspect):i===7?Math.max(1.8,2.52/cam.aspect):Math.max(1.34,1.66/cam.aspect)
 let dest=V(x,y,z),eye=dest.clone().addScaledVector(V(sin(b)*cos(a),sin(a),cos(b)*cos(a)),d)
 move={from:cam.position.clone(),old:orbit.target.clone(),eye,dest,start:performance.now()-(instant?2000:0)}}
+const onFootMode=m=>[1,5,11].includes(m)
 let walking=V(-46,.73,2),heading=1.82,pitch=0,stick=[0,0],keys=new Set(),drag=null,observing=0,observed=null,photo=false
 const tours=['하늘 산책','아이의 시선','롤러코스터','러닝 모드','동물 찾기','자유 산책','바이킹','회전목마','동물 관찰','회전그네','연못 나무다리','눈높이 산책']
 const pad=$('#joystick'),jumpButton=$('#jump')
 let jumpTime=-1
 function jump(){
- if(jumpButton.hidden||paused||photo||jumpTime>=0)return
+ if(seated||jumpButton.hidden||paused||photo||jumpTime>=0)return
  jumpTime=0
  jumpButton.classList.add('airborne')
 }
@@ -891,26 +950,36 @@ function jumpOffset(dt){
 }
 function join(){
  if(mode!==-1||view!==17||!day||weather===2||weather===3||photo)return
- quit();move=null;mode=12;orbit.enabled=false;view=17
+ normalTime();quit();move=null;mode=12;orbit.enabled=false;view=17
  match.start();pad.hidden=false
  matchCamera()
 }
 function matchCamera(){
- const distance=Math.max(innerHeight<520?21:20.5,33/cam.aspect)
+ const portrait=cam.aspect<.78
+ match.portrait(portrait)
+ const distance=portrait?Math.max(48,20/cam.aspect):Math.max(innerHeight<520?21:20.5,33/cam.aspect)
  cam.position.set(33,.2+distance*sin(1.05),16+distance*cos(1.05))
+ if(portrait)cam.position.set(33-distance*cos(1.34),.2+distance*sin(1.34),16)
  orbit.target.set(33,.2,16);cam.lookAt(orbit.target)
 }
 function quit(){
+sharedPose=false;
 jumpTime=-1;jumpButton.hidden=true;jumpButton.classList.remove('airborne')
+ orbit.minDistance=4;orbit.maxPolarAngle=1.57
  if(mode===12)match.stop()
+ if(mode===3&&paused)$('#pause').click()
+ $('#mapCard').hidden=true;$('#mapToggle').setAttribute('aria-expanded','false')
+ $('#hoverName').hidden=true;$('#spotList').hidden=true
+ document.body.classList.remove('inRide','swapping','onTrail','onBridge','observing','quietScene','sitting')
+ seated=null
 delete $('#msg').dataset.rest;concert(false);$('#pondHint').hidden=true;document.body.classList.remove('running')
 
 document.body.classList.toggle('closeup',view!==0&&view!==7)
 cam.fov=20;cam.updateProjectionMatrix();mode=-1;orbit.enabled=true;observed=null
 for(let id of ['#runner','#stats','#panel','#msg','#places','#env','#joystick'])$(id).hidden=true
 $('#tour').innerHTML=icon('즐김')+'즐길 거리';stick=[0,0];keys.clear();drag=null;pad.firstElementChild.style.transform='none'}
-let nav=buttons('nav','전경 정문 음악분수 동물원 놀이동산 팔각당 식물원 위에서',i=>{quit();go(i)})
-function visit(i){quit();go(i)}
+let nav=buttons('nav','전경 정문 음악분수 동물원 놀이동산 팔각당 식물원 위에서',visit)
+function visit(i){if(i===0||i===7)walkBack=null;quit();go(i)}
 for(let [title,items] of [
  ['공원 안',[[11,'생태연못'],[3,'동물원'],[17,'축구장'],[2,'음악분수'],[4,'놀이동산'],[5,'팔각당'],[6,'식물원'],[8,'서울상상나라'],[9,'꿈마루'],[10,'숲속의무대']]],
  ['출입구와 주변',[[1,'정문'],[12,'후문'],[13,'어린이대공원역'],[14,'아차산역'],[16,'정문 정류장'],[15,'세종대학교']]]
@@ -931,30 +1000,79 @@ for(const [button,panel] of [['explore','places'],['runOpen','runner']]){
 $('#walkOpen').innerHTML=icon('산책')+'산책'
 $('#walkOpen').onclick=()=>enter(5)
 $('#explore').onclick=()=>popup('#places')
-function size(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);wet.width=innerWidth;wet.height=innerHeight;if(mode===12)matchCamera();else if(mode<0&&!photo)go(view,true)}
+const quality=$('#quality')
+quality.value=['auto','eco','high'].includes(read('quality'))?read('quality'):'auto'
+let eco=quality.value==='eco'||quality.value==='auto'&&(r.cpu||innerWidth<740&&devicePixelRatio>=3)
+let totalTime=0,frames=0,lastTune=0
+function resolution(){
+ r.setPixelRatio(r.cpu?(eco?(innerWidth<=700?1.3:1):1.4):eco?Math.min(devicePixelRatio,1.15):Math.min(devicePixelRatio,1.6))
+ r.setSize(innerWidth,innerHeight)
+ trim.forEach(m=>m.visible=!eco)
+ groves.forEach(m=>m.count=m.userData.trees.length*(eco?2:4))
+ if(!r.cpu){
+  const target=eco?1024:2048
+  if(sun.shadow.mapSize.x!==target){sun.shadow.mapSize.set(target,target);sun.shadow.map?.dispose();sun.shadow.map=null}
+  r.shadowMap.autoUpdate=!eco;r.shadowMap.needsUpdate=true
+ }
+ scene.userData.eco=eco
+}
+quality.onchange=()=>{eco=quality.value==='eco'||quality.value==='auto'&&!!r.cpu;write('quality',quality.value);resolution();frames=totalTime=0}
+function tune(dt,now){
+ if(eco&&!r.cpu&&frames%4===0)r.shadowMap.needsUpdate=true
+ frames++;totalTime+=dt
+ if(frames<48||quality.value!=='auto'||now-lastTune<5000)return
+ const average=totalTime/frames
+ if(!eco&&average>.047||eco&&!r.cpu&&average<.021){eco=!eco;resolution();lastTune=now}
+ frames=totalTime=0
+}
+function size(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();resolution();wet.width=innerWidth;wet.height=innerHeight;if(mode===12)matchCamera();else if(photo){photoKit.redraw();photoDirty=true}else if(mode<0&&!sharedPose)go(view,true)}
 size();window.onresize=size
-orbit.addEventListener('start',()=>{move=null;if(mode===8)observed=null})
+orbit.addEventListener('start',()=>{move=null;if(!photo&&mode===8)observed=null;if(!photo)$('#panel').hidden=true})
 function zoom(k){if(mode===12)return;if(mode===5||!orbit.enabled){cam.fov=T.MathUtils.clamp(cam.fov*k,28,86);cam.updateProjectionMatrix();return}move=null;cam.position.sub(orbit.target).multiplyScalar(k).add(orbit.target)}
 $('#plus').onclick=()=>zoom(.77);$('#minus').onclick=()=>zoom(1.3)
-$('#north').onclick=()=>{quit();let a=cam.position.clone().sub(orbit.target);a.set(0,a.y,Math.hypot(a.x,a.z));move={from:cam.position.clone(),old:orbit.target.clone(),eye:orbit.target.clone().add(a),dest:orbit.target.clone(),start:performance.now()}}
-quit();$('#tour').onclick=()=>{if(mode>=0){if(rides.includes(mode)){visit(4);return}if(mode===10){quit();go(11);return}if(mode===3&&paused)$('#pause').click();quit();go(0)}else popup('#panel')}
+$('#north').onclick=()=>{if(onFootMode(mode)){heading=pi-(mode===11?trailYaw():0);return}quit();let a=cam.position.clone().sub(orbit.target);a.set(0,a.y,Math.hypot(a.x,a.z));move={from:cam.position.clone(),old:orbit.target.clone(),eye:orbit.target.clone().add(a),dest:orbit.target.clone(),start:performance.now()}}
+quit();$('#tour').onclick=()=>{if(mode===3)return endRun();if(mode>=0){if(rides.includes(mode)){visit(4);return}if(mode===10){quit();go(11);return}if(walkBack)return resumeWalk();quit();go(0)}else popup('#panel')}
 let runSeconds=0,runMeters=0,lastCrowdTime=0
+function endRun(){
+ tickRun()
+ const meters=runMeters,sec=runSeconds
+ quit();go(0);notes.finish(meters,sec)
+}
 function enter(i){
+ normalTime()
+ const here=onFootMode(mode)?walkPose():null
+ const origin=view
 if(rides.includes(i)&&!operates(hours,minutes,weather,i)){quit();go(4);return}
-quit();move=null;elapsed=0;mode=i;jumpButton.hidden=![1,5,11].includes(i);document.body.classList.add('closeup')
+quit();move=null;elapsed=0;mode=i;tipUntil=performance.now()+4500
+ document.body.classList.toggle('inRide',rides.includes(i))
+ document.body.classList.toggle('onTrail',onFootMode(i)||i===0)
+ document.body.classList.toggle('onBridge',i===10)
+ if(rides.includes(i)){view=4;$('#swapRide').textContent=tours[i]+' · 기구 변경';$('#swapRide').setAttribute('aria-expanded','false')}
+ jumpButton.hidden=![1,5,11].includes(i);document.body.classList.add('closeup')
 cam.fov=[53,70,78,66,20,70,78,73,20,79,68,72][i];cam.updateProjectionMatrix()
 orbit.enabled=i===4||i===8
 $('#tour').textContent='✕ 종료';$('#msg').hidden=false;$('#msg').textContent=({0:'하늘 산책 · 산책로를 따라 공원을 한 바퀴 둘러보세요',1:'아이의 시선 · 낮은 눈높이로 걸어요',4:'동물을 눌러 찾아보세요'})[i]||tours[i];mark(nav,-1)
 if(i===4||i===8){go(3);found.clear();if(i===4)hunt();else $('#msg').textContent='동물을 누르면 가까이서 따라가요'}
 if(i===10){walking.set(-21.93,1.26,13.85);heading=Math.PI+.025;pitch=-.39;$('#msg').textContent='나무다리 · 끌어서 둘러보고 수면을 눌러 보세요'}
 if(i===11){heading=0;pitch=-.05;$('#msg').textContent='눈높이 산책 · 자동으로 걸어요. 끌어서 둘러보세요'}
-if(i===5){walking.set(-46,.68,2);heading=1.82;pitch=0;pad.hidden=false;$('#msg').textContent='자유 산책 · WASD나 조이스틱으로 이동하고 화면을 끌어 둘러보세요'}
-if(i===3){lastCrowdTime=runMeters=runSeconds=steps=0;runStamp=performance.now();document.body.classList.add('running');$('#stats').hidden=false;$('#msg').hidden=true;showRun()}
+if(i===5){pad.hidden=false;$('#msg').textContent='자유 산책 · WASD나 조이스틱으로 이동하고 화면을 끌어 둘러보세요'}
+if(onFootMode(i)){
+  if(here){
+   if(i===11)connectTrail(here)
+   else applyPose(here)
+  }else if(i!==11)placeOnPath(origin)
+  if(i===1){pad.hidden=false;$('#msg').textContent='아이의 시선 · 낮은 눈높이로 자유롭게 걸어요'}
+  if(i===5&&(innerWidth<700||matchMedia('(pointer:coarse)').matches))$('#msg').textContent='왼쪽 조이스틱으로 걷고 화면을 끌어 둘러보세요'
+  walkBack=null
+ }
+ if(i===3){notes.reset();lastCrowdTime=runMeters=runSeconds=steps=0;runStamp=performance.now();document.body.classList.add('running');$('#stats').hidden=false;$('#msg').hidden=true;showRun()}
 
 if(paused)$('#pause').click()}
 const rideButtons=new Map()
+const notes=memories({$,animalNames,observe,enter,setPace,zooOpen})
 const hints=guide({$,join,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,
- clockToZoo:()=>{minutes=600;lighting();fauna();zooSchedule()},
+ clearPitch:()=>{normalTime();weatherBtns[0].click();if(!day){manualTime();minutes=600;lighting()}join()},
+ clockToZoo:()=>{normalTime();manualTime();minutes=600;lighting();fauna();zooSchedule()},
  photo:()=>$('#save').click(),lap:()=>{visit(0);if(!lap)$('#lap').click();popup('#env')}})
 $('#tour').setAttribute('aria-controls','panel')
 
@@ -966,14 +1084,15 @@ let secondsPerKm=330,runStamp=0,steps=0,tabHidden=document.hidden
 function tickRun(){
  const now=performance.now(),seconds=(now-runStamp)/1000
  runStamp=now
- if(paused||tabHidden)return
+ if(paused||tabHidden||photo)return
  const mps=1000/secondsPerKm
  runMeters+=seconds*mps
  runSeconds+=seconds
  steps+=seconds*(129+13*mps)/60
+ notes.progress(runMeters-seconds*mps,runMeters,runSeconds,secondsPerKm)
 }
 document.addEventListener('visibilitychange',()=>{
- if(mode===3)tickRun()
+ if(mode===3&&!photo)tickRun()
  tabHidden=document.hidden
  if(tabHidden)calls?.quiet()
 })
@@ -1046,9 +1165,16 @@ function pickPlace(e){
  }
  return id
 }
-let down
-r.domElement.onpointerdown=e=>{if(!e.isPrimary){down=null;return}for(const id of ['#panel','#places','#env'])$(id).hidden=true;down=[e.clientX,e.clientY];if([5,10,11].includes(mode)){r.domElement.setPointerCapture(e.pointerId);drag=down}}
-r.domElement.onpointermove=e=>{if([5,10,11].includes(mode)&&drag){heading-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.004,-.94,.94);drag=[e.clientX,e.clientY]}}
+let down,hoverAt=0
+addPlace(11,-21.8,11.2,5.5,3.5,.18)
+r.domElement.onpointerleave=e=>trails.hover(e,-1)
+r.domElement.onpointerdown=e=>{trails.hover(e,-1);if(!e.isPrimary){down=null;return}const closingSheet=cam.view?.enabled;for(const id of ['#panel','#places','#env'])$(id).hidden=true;down=closingSheet?null:[e.clientX,e.clientY];if(!photo&&[1,5,10,11].includes(mode)){r.domElement.setPointerCapture(e.pointerId);drag=down}}
+r.domElement.onpointermove=e=>{
+ if(!photo&&mode===-1&&e.pointerType==='mouse'&&performance.now()-hoverAt>45){
+  hoverAt=performance.now()
+  const id=down||e.buttons||move?-1:pickPlace(e)
+  trails.hover(e,id===view?-1:id);r.domElement.style.cursor=id>=0&&id!==view?'pointer':'grab'
+ }if(!photo&&[1,5,10,11].includes(mode)&&drag){heading-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.004,-.94,.94);drag=[e.clientX,e.clientY]}}
 r.domElement.onpointercancel=()=>{drag=null;down=null}
 r.domElement.onpointerup=e=>{
 drag=null
@@ -1067,26 +1193,88 @@ beasts.forEach(({p},i)=>{if(!p.visible)return;let v=p.position.clone().add(V(0,[
 let d=Math.hypot((v.x+1)*innerWidth/2-e.clientX,(1-v.y)*innerHeight/2-e.clientY)
 if(v.z<1&&d<min&&d<Math.max(22,innerHeight/cam.position.distanceTo(p.position)*4)){min=d;best=i}})
 if(best<0)return
-if(mode===4){found.add(best);hunt();return}
+if(mode===4){found.add(best);notes.discover(best);hunt();return}
 observe(best)}
 function observe(best){
 if(!zooOpen()||!beasts[best].p.visible)return
 if(mode!==8)enter(8)
-observed=beasts[best];observing=best
+observed=beasts[best];observing=best;notes.discover(best)
 let dest=observed.p.position.clone();dest.y+=.62
-move={from:cam.position.clone(),old:orbit.target.clone(),eye:dest.clone().add(V(-1,9,9.2)),dest,start:performance.now()}
+move={from:cam.position.clone(),old:orbit.target.clone(),eye:dest.clone().add(V(-1,9,9.2).multiplyScalar(Math.max(1,(best===5?.76:.55)/cam.aspect))),dest,start:performance.now()}
 $('#msg').textContent=animalNames[best]+' · '+animalText[best]}
 function joystick(e){let b=pad.getBoundingClientRect(),x=(e.clientX-b.x-b.width/2)/34,y=(e.clientY-b.y-b.height/2)/34,l=Math.max(1,Math.hypot(x,y));stick=[x/l,-y/l];pad.firstElementChild.style.transform='translate('+stick[0]*32+'px,'+(-stick[1]*32)+'px)'}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);joystick(e)}
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))joystick(e)}
 pad.onlostpointercapture=()=>{stick=[0,0];pad.firstElementChild.style.transform='none'}
 window.onkeydown=e=>{
+if($('#journal').open)return
 if(e.code==='Space'&&!jumpButton.hidden&&!photo&&!e.target.closest('input,select,textarea')&&
    (!e.target.closest('button')||e.target.closest('.walkModes [aria-pressed=true]')||!e.target.matches(':focus-visible')||e.target===jumpButton)){
  e.preventDefault();if(!e.repeat)jump();return
 }
-if(e.code==='Escape'){if(photo)exitPhoto();else if(!skyPanel.hidden)$('#skyClose').click();else if(!$('#panel').hidden)$('#panel').hidden=true;else if(!player.hidden)visit(0);else if(rides.includes(mode))visit(4);else{quit();go(view)}}if(mode===5||mode===12)keys.add(e.code);if(mode===12)match.key(e)}
+if(e.code==='Escape'){e.preventDefault();if(photo)exitPhoto();else if(mode===3)endRun();else if(seated)stand();else if(!$('#mapCard').hidden)$('#mapClose').click();else if(!$('#runner').hidden)$('#runner').hidden=true;else if(!$('#places').hidden)$('#places').hidden=true;else if(!skyPanel.hidden)$('#skyClose').click();else if(!$('#panel').hidden)$('#panel').hidden=true;else if(!player.hidden)visit(0);else if(rides.includes(mode))visit(4);else{quit();go(view)}}if((mode===5||mode===1||mode===12)&&!photo)keys.add(e.code);if(mode===12)match.key(e)}
 window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear()
+function trailYaw(){const d=walk.getTangentAt(Math.min(.999,elapsed/135));return Math.atan2(d.x,d.z)}
+function walkPose(){
+ return {p:walking.clone(),heading:mode===11?heading+trailYaw():heading,pitch,mode,elapsed}
+}
+function applyPose(a){walking.copy(a.p);heading=a.heading;pitch=a.pitch}
+function placeOnPath(i){
+ const [x,z,tx,tz]=({
+  2:[-24,1.8,-24,-5],3:[12,10.5,15,14],4:[30,-10.9,29,-18],5:[7,-6,12,-7],
+  6:[-3,13,-1,8],8:[-28,-11,-36,-13],9:[-17,3.9,-18,-1],10:[-11,7,-8,4],
+  11:[-14.65,12.6,-22,11.3],12:[45,-16,-12,-6],14:[45,-16,20,-10],17:[27,13,33,16]
+ })[i]||[-46,2,-30,-1]
+ walking.set(x,.68,z)
+ if(!walkable(x,z)){
+  let best=Infinity
+  for(const [points] of paths.slice(1))for(const p of points){
+   const distance=(x-p.x)**2+(z-p.z)**2
+   if(distance<best&&walkable(p.x,p.z)){best=distance;walking.set(p.x,.68,p.z)}
+  }
+ }
+ heading=Math.atan2(tx-walking.x,tz-walking.z);pitch=0
+}
+function connectTrail(a){
+ const sample=paths[2][0]
+ let closest=0
+ for(let i=1;i<sample.length;i++)if(sample[i].distanceToSquared(a.p)<sample[closest].distanceToSquared(a.p))closest=i
+ elapsed=Math.min(.995,closest/(sample.length-1))*135
+ heading=0;pitch=-.05
+}
+function stand(){
+ const saved=seated;seated=null;document.body.classList.remove('sitting')
+ if(!saved)return
+ applyPose(saved);if(mode===11){elapsed=saved.elapsed;heading-=trailYaw()}
+ pad.hidden=mode===11;jumpButton.hidden=false;tipUntil=0
+}
+function resumeWalk(){
+ const saved=walkBack
+ if(!saved)return
+ enter(saved.mode);applyPose(saved)
+ if(mode===11){elapsed=saved.elapsed;heading-=trailYaw()}
+ walkBack=null
+}
+function doNear({type,data}){
+ if(type==='stand')return stand()
+ if(type==='seat'){
+  seated=walkPose();keys.clear();stick=[0,0];jumpTime=-1
+  walking.copy(data.point);walking.y+=.786;heading=Math.atan2(data.dir.x,data.dir.z);pitch=-.08
+  document.body.classList.add('sitting');pad.hidden=jumpButton.hidden=true
+  return
+ }
+ walkBack=walkPose()
+ if(type==='animal')return observe(data)
+ if(data===11){view=11;enter(10);return}
+ visit(data)
+ if(data===5){move.eye.set(12,5.72,-6.3);move.dest.set(-22,1,8);cam.fov=61;cam.updateProjectionMatrix()}
+ if(data===17)join()
+}
+const trails=exploration({$,paths,views,cam,visit,beasts,readers,benches,near:doNear,enter})
+$('#gateStart').onclick=()=>{quit();view=1;enter(5)}
+$('#returnWalk').onclick=resumeWalk
+$('#getOff').onclick=()=>visit(4)
+$('#swapRide').onclick=()=>$('#swapRide').setAttribute('aria-expanded',String(document.body.classList.toggle('swapping')))
 function walkable(x,z){
 if(outsidePark(x,z)||Math.abs(x)>49||Math.abs(z)>32)return false
 if(paths.slice(1).some(([points,w])=>points.some(p=>(x-p.x)**2+(z-p.z)**2<(w*.51+.08)**2))&&!habitats.some(([a,b,w,h])=>((x-a)/(w*.51))**2+((z-b)/(h*.51))**2<1))return true
@@ -1097,21 +1285,25 @@ if(mode===12){
  const x=stick[0]+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
  const z=-stick[1]+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
  const norm=Math.max(1,Math.hypot(x,z))
- match.draw(x/norm,z/norm);return
+ if(cam.aspect<.78)match.draw(-z/norm,x/norm);else match.draw(x/norm,z/norm);return
 }
+if(seated){cam.position.copy(walking);orbit.target.copy(walking).add(V(sin(heading),Math.tan(pitch),cos(heading)));cam.lookAt(orbit.target);return}
 if(mode===10||mode===11){
  let a=heading
  if(mode===11){
  let u=Math.min(.999,elapsed/135),d=walk.getTangentAt(u)
- walking.copy(walk.getPointAt(u));walking.y+=.725+.009*sin(t*10);a+=Math.atan2(d.x,d.z)
+ walking.copy(walk.getPointAt(u));walking.y+=.725+(reduceMotion.matches?0:.009*sin(t*10));walkingNow=true;stepPhase+=dt*1.84;a+=Math.atan2(d.x,d.z)
  if(u>=.999){quit();go(12);return}}
  cam.position.copy(walking);orbit.target.copy(walking).add(V(sin(a),Math.tan(pitch),cos(a)));cam.lookAt(orbit.target);return}
-if(mode===5){
+if(mode===5||mode===1){
+const bx=walking.x,bz=walking.z
 let f=stick[1]+keys.has('KeyW')-keys.has('KeyS'),s=stick[0]+keys.has('KeyD')-keys.has('KeyA'),step=Math.min(.32,dt*1.15)/Math.max(1,Math.hypot(f,s))
 let x=walking.x+step*(sin(heading)*f-cos(heading)*s),z=walking.z+step*(cos(heading)*f+sin(heading)*s)
 if(walkable(x,walking.z))walking.x=x
 if(walkable(walking.x,z))walking.z=z
-walking.y=height(walking.x,walking.z)+.68
+const stride=Math.hypot(walking.x-bx,walking.z-bz);walkingNow=stride>.0001
+stepPhase+=stride*1.65
+walking.y=height(walking.x,walking.z)+(mode===1?.455:.68)+(!reduceMotion.matches&&walkingNow?.012*sin(stepPhase*tau):0)
 cam.position.copy(walking);orbit.target.copy(walking).add(V(sin(heading),Math.tan(pitch),cos(heading)));cam.lookAt(orbit.target);return}
 if([6,7,9].includes(mode)){
 let seat=mode===6?ship:mode===7?horses[0]:swings[0]
@@ -1134,17 +1326,67 @@ else if(mode===3){
 }else {eye.y+=.52;to.y=eye.y}
 cam.position.copy(eye);cam.lookAt(to);orbit.target.copy(to)
 if((mode===0&&elapsed>=70)||(mode===1&&elapsed>=105)){quit();go(12)}}
-let previousFov=20
-function exitPhoto(){photo=false;$('#photo').hidden=true;document.body.classList.remove('capturing','clean');cam.fov=previousFov;cam.updateProjectionMatrix()}
-$('#save').onclick=()=>{quit();move=null;previousFov=cam.fov;photo=true;$('#photo').hidden=false;document.body.classList.add('capturing');$('#lens').value=cam.fov}
+let photoDirty=true
+orbit.addEventListener('change',()=>{photoDirty=true})
+let beforePhoto=null,spotName=''
+const freezePose=()=>[view,dateInfo().date,Math.floor(minutes),weather,dayChoice.value,cam.fov,...[...cam.position.toArray(),...orbit.target.toArray()].map(v=>+v.toFixed(5))]
+const photoKit=postcard({$,notes,date:()=>dateInfo().date,pose:freezePose,caption:()=>spotName?spotName:observed?animalNames[observing]:mode>=0?tours[mode]:names[view],
+ goSpot:index=>{
+  const [s,m,v,eye,focus]=[
+    [0,885,1,[-31,3,-9],[-21,1,-13]],
+    [2,1035,11,[-29,4,19],[-21.7,.5,11.5]],
+    [3,832,5,[3,7,6],[12,2.8,-7]],
+    [2,1149,2,[-34,6.8,8],[-24,1.1,-5]]
+  ][index]
+  normalTime();manualTime()
+  $('#visitDate').value=presetDate(dateInfo().date,s,index===3);$('#visitDate').onchange()
+  weatherBtns[index===2?3:0].click()
+  minutes=m;lighting();view=v;photoDirty=true;observed=null;focusTree.set(999,999);cam.position.fromArray(eye);orbit.target.fromArray(focus);cam.lookAt(orbit.target)
+  cam.fov=44;cam.updateProjectionMatrix();$('#lens').value=44
+  updateShow();choreography();fauna();zooSchedule();updateRides(0)
+  const range=cam.position.distanceTo(orbit.target)
+  cam.near=.072;cam.updateProjectionMatrix()
+  scene.fog.near=8;scene.fog.far=range+125
+  pond.update(0,season,weather);shore(t,season,weather,nightLights[3].visible,skyColor);climateFrame()
+  spotName=['벚꽃길','연못 노을','겨울 정자','분수 야경'][index];notes.toast(spotName)
+ }})
+function exitPhoto(){
+ if(!photo)return
+ const b=beforePhoto
+ photoKit.clear()
+ photo=false;$('#photo').hidden=$('#cropGuide').hidden=$('#spotList').hidden=true
+ document.body.classList.remove('capturing','clean')
+ if(b.date!==chosen||b.weather!==weather||b.season!==season||b.minutes!==minutes){
+  chosen=b.date;settingDate=true;seasons[b.season].click();settingDate=false;weatherBtns[b.weather].click()
+  dayChoice.value=b.choice;minutes=b.minutes;setHours();lighting()
+ }
+ view=b.view;observed=b.observed;synced=b.sync;clockUI();setHours()
+ cam.position.copy(b.eye);orbit.target.copy(b.target);cam.fov=b.fov;cam.lookAt(orbit.target);cam.updateProjectionMatrix()
+ orbit.enabled=b.enabled;orbit.minDistance=b.min;orbit.maxPolarAngle=b.polar;orbit.enableDamping=b.damping
+ if(b.move)b.move.start+=performance.now()-b.time
+ move=b.move;sharedPose=b.shared
+ prev=performance.now();runStamp=prev
+ soundTrack();beforePhoto=null;spotName=''
+}
+$('#save').onclick=()=>{
+ if(photo||mode===12)return
+ $('#places').hidden=$('#markerLayer').hidden=true
+ if(cam.view?.enabled)cam.clearViewOffset()
+ normalTime();if(mode===3)tickRun()
+ if(move&&move.start<performance.now()-1300){cam.position.copy(move.eye);orbit.target.copy(move.dest);cam.lookAt(move.dest);move=null}
+ beforePhoto={time:performance.now(),observed,view,enabled:orbit.enabled,min:orbit.minDistance,polar:orbit.maxPolarAngle,damping:orbit.enableDamping,eye:cam.position.clone(),target:orbit.target.clone(),fov:cam.fov,move,date:chosen,season,weather,minutes,sync:synced,choice:dayChoice.value,shared:sharedPose}
+ move=null;drag=null;keys.clear();stick=[0,0];photoDirty=true;photo=true;song.pause()
+ orbit.enabled=true;orbit.minDistance=.1;orbit.maxPolarAngle=Math.PI-.01;orbit.enableDamping=false
+ $('#panel').hidden=true;$('#photo').hidden=false;document.body.classList.add('capturing');$('#lens').value=cam.fov;photoKit.redraw()
+}
 $('#exitPhoto').onclick=exitPhoto
-$('#clean').onclick=()=>document.body.classList.add('clean')
-$('#lens').oninput=e=>{cam.fov=+e.target.value;cam.updateProjectionMatrix()}
+$('#clean').onclick=()=>{$('#spotList').hidden=true;document.body.classList.add('clean');notes.toast('화면을 누르면 조작 메뉴가 돌아와요',1500)}
+$('#lens').oninput=e=>{photoDirty=true;cam.fov=+e.target.value;cam.updateProjectionMatrix()}
 $('#shutter').onclick=()=>{
 let src=r.domElement,out=document.createElement('canvas'),c=out.getContext('2d');out.width=src.width;out.height=src.height
 let g=c.createLinearGradient(0,0,0,out.height);g.addColorStop(0,skyColor);g.addColorStop(1,'#'+scene.fog.color.getHexString())
 let anchor=cam.position.clone(),target=orbit.target.clone(),side=V(1,0,0).applyQuaternion(cam.quaternion),up=V(0,1,0).applyQuaternion(cam.quaternion),strength=+$('#depth').value
-let count=strength?(r.cpu?7:21):1
+let count=strength?(r.cpu||eco?5:13):1
 let frame=document.createElement('canvas');frame.width=out.width;frame.height=out.height;let brush=frame.getContext('2d')
 for(let j=0;j<count;j++){
 let angle=j*2.4,offset=Math.sqrt(j/count)*strength*anchor.distanceTo(target)*.002
@@ -1153,7 +1395,7 @@ brush.fillStyle=g;brush.fillRect(0,0,out.width,out.height);brush.drawImage(src,0
 c.globalAlpha=1/(j+1);c.drawImage(frame,0,0)}
 cam.position.copy(anchor);cam.lookAt(target);r.render(scene,cam)
 c.globalAlpha=1;c.drawImage(wet,0,0,out.width,out.height)
-let a=document.createElement('a');a.href=out.toDataURL();a.download='서울어린이대공원.png';a.click()}
+photoKit.save(out)}
 let prev=performance.now(),last=-1
 const dayChoice=$('#rideDay'),rideInfo=$('#rideInfo'),rideState=$('#rideState')
 // Keep the four seats in a stable order when hours, weather or the rider change.
@@ -1172,7 +1414,7 @@ for(const id of rides){
  rideTiles.set(id,tile)
 }
 $('#rideStart').onclick=()=>{
- minutes=hours.start;lighting()
+ normalTime();manualTime();minutes=hours.start;lighting()
  if(paused)$('#pause').click()
  updateRides(0)
 }
@@ -1182,15 +1424,15 @@ function setHours(){
  calendarDay=Math.floor((Date.now()+32400000)/86400000)
  const date=dateInfo().weekday
  hours=schedule(date,dayChoice.value)
- dayChoice.options[0].textContent=(chosen?'선택일':'오늘')+(hours.holiday?' · 주말/공휴일':' · 평일')
+ dayChoice.options[0].textContent=(synced?'오늘':chosen?'선택일':'기준일')+(hours.holiday?' · 주말/공휴일':' · 평일')
  lastRideStatus=''
 }
 setHours()
-dayChoice.onchange=setHours
+dayChoice.onchange=()=>{manualTime();setHours()}
 function updateRides(dt){
  if(calendarDay!==Math.floor((Date.now()+32400000)/86400000))setHours()
  const open=operates(hours,minutes,weather,7),outdoor=operates(hours,minutes,weather,2)
- if(rides.includes(mode)&&!operates(hours,minutes,weather,mode)){quit();go(4)}
+ if(!photo&&rides.includes(mode)&&!operates(hours,minutes,weather,mode)){quit();go(4)}
  const show=!photo&&((mode===-1&&view===4)||rides.includes(mode))
  if(rideInfo.hidden===show)rideInfo.hidden=!show
  const left=hours.end-minutes
@@ -1209,7 +1451,7 @@ function updateRides(dt){
    const tile=rideTiles.get(id)
    tile.disabled=!!reason
    tile.setAttribute('aria-pressed',String(mode===id))
-   tile.querySelector('small').textContent=reason||(mode===id?'내리기':'탑승 →')
+   tile.querySelector('small').textContent=reason||(mode===id?'내리기':'탑승')
   }
  }
  nightLights[1].visible=nightLights[2].visible=open&&nightLights[3].visible
@@ -1230,11 +1472,18 @@ function updateRides(dt){
  for(let p of cars)for(let passenger of p.children.slice(2))passenger.visible=outdoor
 }
 function frame(now){
+ if(document.hidden){prev=now;requestAnimationFrame(frame);return}
+ if(photo){
+  prev=runStamp=now
+  if(photoDirty){r.render(scene,cam);photoDirty=false}
+  requestAnimationFrame(frame);return
+ }
 if(mode===3)tickRun()
 const crowdSeconds=mode===3?runSeconds-lastCrowdTime:null
 lastCrowdTime=runSeconds
 const frameSeconds=Math.max(0,Math.min(.15,(now-prev)/1000))
-let dt=frameSeconds*(paused?0:mode===3?1:speed);prev=now;t+=dt;elapsed+=dt;if(mode!==12)minutes=(minutes+dt*(lap?12:.25))%1440
+tune(frameSeconds,now);walkingNow=false
+let dt=frameSeconds*(paused?0:mode===3?1:speed);prev=now;t+=dt;if(!seated)elapsed+=dt;if(synced&&!paused)seoulTime();else if(mode!==12)minutes=(minutes+dt*(lap?12:.25))%1440
 if(Math.floor(minutes)!==last){last=Math.floor(minutes);lighting()}
 updateRides(dt)
 const waves=departures(minutes,hours.end)
@@ -1252,10 +1501,11 @@ if(atStop){
  }
 }
 const damp=streets({t,dt,crowdSeconds,minutes,holiday:hours.holiday,weather,end:hours.end,...signal,lap})
-const moisture=Math.round(damp*20)
+snowLoad=T.MathUtils.clamp(snowLoad+dt*(weather===3?.048:-.087),0,1)
+const moisture=Math.round(damp*20)+100*Math.round(snowLoad*20)
 if(scene.userData.wetKey!==moisture||scene.userData.surface!==weather+season*10){
  scene.userData.wetKey=moisture;scene.userData.surface=weather+season*10
- mat(path).color.set(weather===3||season===3?0xd5d9db:0xc8bbaa).lerp(new T.Color(0x776d63),damp)
+ mat(path).color.set(season===3?0xc2cbc9:0xc8bbaa).lerp(new T.Color(0x776d63),damp).lerp(new T.Color(0xf6fafc),snowLoad*.94)
  mat(0x636767).color.set(weather===3?0xc7d3d6:0x636767).lerp(new T.Color(0x384557),damp)
 }
 cars.forEach((p,i)=>{p.visible=mode!==2;let u=(ride-i*.019+1)%1;p.position.copy(rail.getPointAt(u));p.lookAt(p.position.clone().add(rail.getTangentAt(u)))})
@@ -1277,15 +1527,28 @@ const mps=family?1.24:school?1.1:jog?2.6+(i%3)*.4:1.1+(i%5)*.1
 const delta=crowdSeconds??dt
 const walker=people[i]
 walker.progress=((walker.progress??start)+delta*mps/(c.getLength()*metresPerUnit))%1
-const sprint=family&&i%2===1?(1-cos(t*1.31+i))*.54:0
+const sprint=family&&i%2===1?Math.max(0,-cos(t*.4+Math.floor(i/2)))*.67:0
 orient(p,c,(walker.progress+sprint/c.getLength())%1)
-p.translateX(onCourse ? .3+side*.53 : side)
+let avoid=0
+if((onFootMode(mode)||mode===3)&&Math.hypot(p.position.x-cam.position.x,p.position.z-cam.position.z)<2.35){
+ const dx=cam.position.x-p.position.x,dz=cam.position.z-p.position.z
+ const lane=dx*cos(p.rotation.y)-dz*sin(p.rotation.y)
+ avoid=(lane>side?-1:1)*.59*Math.min(1,2.35-Math.hypot(dx,dz))
+}
+walker.avoid=(walker.avoid||0)+(avoid-(walker.avoid||0))*Math.min(1,dt*4)
+p.translateX(T.MathUtils.clamp((onCourse?.3+side*.53:side)+walker.avoid,-.86,.86))
 if(!legs.length||!p.visible)return
 let stride=sin((walker.progress*c.getLength()+sprint)*metresPerUnit*pi/(jog?1.07:family&&i%2?.51:.71)+i)*.45
 legs[0].rotation.x=stride;legs[1].rotation.x=-stride
 p.position.y+=.024*Math.abs(stride)
-for(let {arm,j} of p.userData.arms)arm.rotation.x=-j*stride*.8
+for(let {arm,j} of p.userData.arms){
+ const hand=family&&j===(i%2?-1:1)&&Math.cos(t*.4+Math.floor(i/2))>.08
+ arm.rotation.x=hand?-.15:-j*stride*(jog?1.5:.8)
+ arm.rotation.z=hand?j*(i%2?1.82:1.08):j*.12
+}
+if(jog)p.rotation.x=.115
 })
+woodland({season,weather,minutes,day,t,stepPhase,walkingNow,mode,steps,eco})
 if(snow.visible){for(let i=0;i<pos.length;i+=3){pos[i]+=dt*sin(t+i)*.68;pos[i+1]-=dt*1.56;if(pos[i+1]<0)pos[i+1]=18}flakes.attributes.position.needsUpdate=true}
 if(move){let f=T.MathUtils.smoothstep((now-move.start)/1300,0,1);cam.position.lerpVectors(move.from,move.eye,f);orbit.target.lerpVectors(move.old,move.dest,f);if(f===1)move=null}
 if(orbit.enabled){
@@ -1296,15 +1559,37 @@ orbit.update()}else {
  cam.position.y+=lift;orbit.target.y+=lift
 }
 // Keep nearby visitors and their balloons out of the first-person camera.
-if(mode===5||mode===11||mode===1||mode===3){
- people.forEach(({p})=>{if(p.visible&&Math.hypot(p.position.x-cam.position.x,p.position.z-cam.position.z)<.63)p.visible=false})
+if(mode===5||mode===11||mode===1||mode===3||mode===10){
+ people.forEach(({p})=>{if(p.visible&&Math.hypot(p.position.x-cam.position.x,p.position.z-cam.position.z)<(p.userData.bulky?1.09:.72))p.visible=false})
 }
+if(observed&&!move&&observed.p.visible)focusTree.set(observed.p.position.x,observed.p.position.z)
+else focusTree.set(999,999)
+scene.userData.focusTree=focusTree
+// Place the park in the remaining space above the mobile location sheet.
+const sheet=!$('#places').hidden&&innerWidth<=700&&innerHeight>innerWidth&&mode===-1
+const shift=sheet?Math.max(0,Math.round((innerHeight-$('#places').getBoundingClientRect().top-150)/2)):0
+if(shift){
+ if(!cam.view?.enabled||cam.view.offsetY!==shift||cam.view.width!==innerWidth||cam.view.height!==innerHeight)
+  cam.setViewOffset(innerWidth,innerHeight,0,shift,innerWidth,innerHeight)
+}else if(cam.view?.enabled)cam.clearViewOffset()
+trails.update(now,view,mode,seated,walkBack,observed)
+document.body.classList.toggle('observing',!!observed)
+document.body.classList.toggle('quietScene',(onFootMode(mode)||mode===0||mode===10||rides.includes(mode))&&now>tipUntil)
 let near=orbit.enabled?Math.max(.08,cam.position.distanceTo(orbit.target)*.016):.045;if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
 $('#needle').style.transform='rotate('+orbit.getAzimuthalAngle()+'rad)'
 let range=cam.position.distanceTo(orbit.target)
 scene.fog.near=Math.max(8,range-[21,34,44,36,70][weather]);scene.fog.far=range+[130,102,83,89,45][weather]
 shore(t,season,weather,nightLights[3].visible,skyColor)
 r.render(scene,cam);climateFrame();requestAnimationFrame(frame)}
+addEventListener('hashchange',()=>{if(decodeView(location.hash))location.reload()})
+const shared=decodeView(location.hash)
+if(shared){
+ $('#panel').hidden=true;chosen=shared.date;$('#visitDate').value=chosen;$('#visitDate').onchange()
+ weatherBtns[shared.weather].click();dayChoice.value=shared.choice;minutes=shared.minutes;setHours();lighting()
+ visit(shared.view);move=null;sharedPose=true;orbit.minDistance=.1;orbit.maxPolarAngle=Math.PI-.01
+ cam.fov=shared.fov;cam.position.fromArray(shared.pose);orbit.target.fromArray(shared.pose,3);cam.lookAt(orbit.target);cam.updateProjectionMatrix()
+ $('#aspect').value=String(shared.aspect);$('#pause').click();notes.toast('공유받은 장면 · 재생을 누르면 시간이 흘러요')
+}
 if(location.hash==='#walk')enter(5)
 if(location.hash==='#crosswalk'){quit();go(13,true)}
 if(location.hash==='#sprint'){setPace(180);enter(3)}

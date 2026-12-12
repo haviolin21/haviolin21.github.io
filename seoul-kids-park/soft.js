@@ -2,8 +2,9 @@
 import * as T from './three.js'
 export function software(){
 let canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),W,H,image,z,pixels,back,depth,key='',vp=new T.Matrix4,m=new T.Matrix4,mv=new T.Matrix4,co=new T.Color,normal=new T.Matrix3,light=new T.Vector3,level
+let density=1.4
 function size(w,h){
-let k=Math.min(1.4,1550/w)
+let k=Math.min(density,1550/w)
 canvas.style.width=w+'px';canvas.style.height=h+'px';W=canvas.width=Math.round(w*k);H=canvas.height=Math.round(h*k)
 image=ctx.createImageData(W,H);pixels=new Uint32Array(image.data.buffer);z=new Float32Array(W*H);back=pixels.slice();depth=z.slice();key=''}
 let xyz=new Float32Array(150000)
@@ -47,11 +48,18 @@ pixels[off]=0xff000000|Math.min(255,b)<<16|Math.min(255,gr)<<8|Math.min(255,r)
 function trees(scene,camera){
 let {forest,sprites,leaves}=scene.userData.forest
 let v=new T.Vector3(),scale=H*camera.projectionMatrix.elements[5]*.5
+const centerY=H*(1+camera.projectionMatrix.elements[9])*.5
 let colors=leaves.map(l=>l.color.getHex())
 for(let q of forest){
+ const f=scene.userData.focusTree
+ if(f&&f.x<100){
+  const x=q.x-f.x,z=q.z-f.y,dx=camera.position.x-f.x,dz=camera.position.z-f.y
+  const k=Math.max(0,(dx*x+dz*z)/Math.max(.01,dx*dx+dz*dz))
+  if(k<.72&&Math.hypot(x-dx*k,z-dz*k)<2.25)continue
+ }
 v.set(q.x,q.y+q.h*.5,q.z).applyMatrix4(camera.matrixWorldInverse)
 let d=-v.z;if(d<.2)continue
-let w=q.w*scale/d,h=q.h*scale/d,X=W*.5+v.x*scale/d-w*.5,Y=H*.5-v.y*scale/d-h*.5
+let w=q.w*scale/d,h=q.h*scale/d,X=W*.5+v.x*scale/d-w*.5,Y=centerY-v.y*scale/d-h*.5
 if(X>W||Y>H||X+w<0||Y+h<0)continue
 let src=sprites[q.tex].data,c=colors[q.species],R=(c>>16)*level/222,G=(c>>8&255)*level/222,B=(c&255)*level/222
 let x0=Math.max(0,Math.ceil(X)),x1=Math.min(W,X+w),y0=Math.max(0,Math.ceil(Y)),y1=Math.min(H,Y+h)
@@ -109,4 +117,4 @@ let x=(v.x+1)*W/2,y=(1-v.y)*H/2;if(d<=0||z[(y|0)*W+(x|0)]>1/(d-.2))return
 let w=H*o.geometry.parameters.width*camera.projectionMatrix.elements[5]/(2*d)
 ctx.drawImage(o.material.map.image,x-w/2,y-w/10,w,w/5)})}
 
-return {cpu:true,domElement:canvas,shadowMap:{},setSize:size,setPixelRatio(){},render}}
+return {cpu:true,domElement:canvas,shadowMap:{},setSize:size,setPixelRatio(n){density=Math.min(1.4,n)},render}}

@@ -7,9 +7,12 @@ const home=[[-4.36,0],[-2.34,-1.15],[-2.05,1.24],[-.78,-1.72],[-.3,.02]]
 export function game(){
  const team=Array.from({length:10},(_,i)=>({i,side:i<5?1:-1,keeper:i%5===0}))
  const ball={x:0,z:0,vx:0,vz:0,y:0},score=[0,0]
+ let level=1
+ const stats={shots:0,passes:0,complete:0}
  let owner,user,receiver,hold,air,shot,closeShot,notice,ttl,freeze,remaining,serve,passer,started,tackleWait
  function say(s,time=1){notice=s;ttl=time}
  function take(p){
+  if(receiver&&p.side===1&&passer?.side===1&&!passer.keeper&&p!==passer)stats.complete++
   owner=p;receiver=null;hold=0;shot=false;ball.vx=ball.vz=ball.y=0
   if(p.side===1&&!p.keeper)user=p
  }
@@ -20,13 +23,13 @@ export function game(){
   }
   user=team[4];take(team[side===1?4:9]);ball.x=ball.z=0;freeze=0;tackleWait=0
  }
- function start(){remaining=60;score.fill(0);reset(1);started=false;ttl=0}
+ function start(){receiver=null;stats.shots=stats.passes=stats.complete=0;remaining=60;score.fill(0);reset(1);started=false;ttl=0}
  function nearest(side,skip){
   return team.filter(p=>p.side===side&&!p.keeper&&p!==skip).sort((a,b)=>dist(a,ball)-dist(b,ball))[0]
  }
  function kick(target,speed,pass=null){
   const a=atan2(target.x-ball.x,target.z-ball.z)
-  passer=owner;passer.angle=a;passer.kick=.23
+  passer=owner;if(passer.side===1&&!passer.keeper)stats[pass?'passes':'shots']++;passer.angle=a;passer.kick=.23
   ball.vx=sin(a)*speed;ball.vz=cos(a)*speed
   owner=null;receiver=pass;air=0;shot=!pass
   closeShot=shot&&passer.side===1&&ball.x>1.15
@@ -71,17 +74,17 @@ export function game(){
     // reacts immediately, and passing or claiming a loose ball is unchanged.
     const defending=shot&&ball.vx*s<0
     const guest=defending&&s<0&&closeShot
-    if(guest&&air<.12)tz=p.z
+    if(defending&&s<0&&air<(guest?[.24,.12,.06]:[.17,.06,0])[level])tz=p.z
     else if(defending&&abs(ball.x-p.x)<1.75)tz=bound(ball.z+(p.x-ball.x)*ball.vz/ball.vx,.6)
-    speed=guest ? .82 : .99
+    speed=s<0?(guest?[.58,.82,1.12]:[.74,.99,1.23])[level]:.99
    }else if(p===user){
     tx=p.x+dx;tz=p.z+dz;speed=2.65
    }else if(p===receiver){
     tx=p.x;tz=p.z
    }else if(p===owner){
-    tx=4.6*s;tz=.46*sin(remaining*2);speed=1.68
+    tx=4.6*s;tz=.46*sin(remaining*2);speed=[1.34,1.68,1.88][level]
    }else if(p===chase||p===loose){
-    tx=ball.x;tz=ball.z;speed=s<0?1.62:1.49
+    tx=ball.x;tz=ball.z;speed=s<0?[1.23,1.62,1.96][level]:1.49
    }
    const vx=tx-p.x,vz=tz-p.z,d=hypot(vx,vz),amount=min(speed*h,d)
    if(d>.012){p.x+=amount*vx/d;p.z+=amount*vz/d}
@@ -122,7 +125,7 @@ export function game(){
   const hit=team.filter(p=>{
    if(p===passer&&air<=.34)return false
    if(passer.keeper&&p!==receiver&&(air<=.14||ball.y>=.18))return false
-   const reach=p.keeper ? (p.side<0&&shot&&closeShot&&ball.vx>0 ? .33 : .37) : p===receiver ? .39 : shot ? .175 : .235
+   const reach=p.keeper ? (p.side<0&&shot&&ball.vx>0 ? (closeShot?[.27,.33,.355]:[.31,.37,.395])[level] : .37) : p===receiver ? .39 : shot ? .175 : .235
    return dist(p,ball)<reach
   }).sort((a,b)=>dist(a,ball)-dist(b,ball))[0]
   if(hit){if(hit.keeper)say('골키퍼 선방!',.75);take(hit);return}
@@ -139,7 +142,10 @@ export function game(){
   if(air>1.7){shot=false;receiver=null;ball.vx*=1-h*1.6;ball.vz*=1-h*1.6}
  }
  start()
- return {team,ball,score,start,act,get user(){return user},get hasBall(){return owner===user},get remaining(){return remaining},get started(){return started},
+ return {team,ball,score,start,act,stats,
+  setLevel(n){if(!started&&[0,1,2].includes(n))level=n},
+  get level(){return level},
+  get celebrating(){return freeze>0? -serve:0},get user(){return user},get hasBall(){return owner===user},get remaining(){return remaining},get started(){return started},
   get text(){return !started?'움직이면 시작 · 오른쪽 골대로 공격 →':ttl>0?notice:owner===user?'내 공 · 오른쪽 골대로 공격 →':owner?'수비 · 공 가까이에서 뺏기':'공을 따라가세요'},
   update(dt,x,z){while(dt>0){const h=min(dt,1/90);step(h,x,z);dt-=h}}
  }
@@ -149,6 +155,12 @@ export function controls({squad,players,ball,shadow,ring,C,leave}){
  const sim=game(),$=s=>document.querySelector(s)
  const hud=$('#kickoff'),marker=ring(0xffed53,0,.044,0,.31,.034,players)
  const arrow=C(0xffec34,0,1,0,.235,.239,players);arrow.rotation.z=Math.PI
+ let isPortrait=false
+ const difficulty=$('#difficulty')
+ const choices=Array.from(difficulty.children)
+ choices.forEach((b,i)=>b.onclick=()=>{
+  sim.setLevel(i);choices.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===sim.level)))
+ })
  let active=false,frozen=false,direction=[0,0],last=0
  const set=(id,s)=>{const el=$(id);if(el.textContent!==s)el.textContent=s}
  function refresh(){
@@ -156,7 +168,8 @@ export function controls({squad,players,ball,shadow,ring,C,leave}){
   set('#redGoals',String(sim.score[0]));set('#blueGoals',String(sim.score[1]))
   const n=Math.ceil(sim.remaining)
   set('#matchTime',n===60?'1:00':'0:'+String(n).padStart(2,'0'))
-  set('#playHint',sim.text)
+  set('#playHint',isPortrait?sim.text.replace('오른쪽','위쪽').replace('→','↑'):sim.text)
+  difficulty.hidden=sim.started||frozen||end
   set('#shortPass',sim.hasBall?'패스':'선수 전환');set('#strike',sim.hasBall?'슛':'뺏기')
   $('#matchOverlay').hidden=!end&&!frozen
   $('#matchPause').hidden=end||frozen
@@ -164,6 +177,7 @@ export function controls({squad,players,ball,shadow,ring,C,leave}){
    const [a,b]=sim.score
    set('#gameTitle',end?(a===b?'무승부':a>b?'빨강 팀 승리!':'파랑 팀 승리!'):'잠시 쉬는 중')
    set('#gameResult',a+'  :  '+b)
+   set('#gameStats','슈팅 '+sim.stats.shots+'  ·  득점 '+a+'  ·  패스 성공 '+sim.stats.complete+'/'+sim.stats.passes)
    set('#again',end?'다시 뛰기':'계속 뛰기')
   }
  }
@@ -176,11 +190,11 @@ export function controls({squad,players,ball,shadow,ring,C,leave}){
  $('#watch').onclick=leave
  window.addEventListener('blur',()=>{if(active&&sim.started&&!frozen&&sim.remaining)pause()})
  function stop(){
-  active=false;marker.visible=arrow.visible=false;hud.hidden=true;document.body.classList.remove('playing')
+  ball.scale.setScalar(1);active=false;marker.visible=arrow.visible=false;hud.hidden=true;document.body.classList.remove('playing')
  }
  stop()
- return {stop,start(){
-  sim.start();active=true;frozen=false;direction=[0,0];last=performance.now()
+ return {stop,portrait(on){isPortrait=on;ball.scale.setScalar(on?1.49:1.12);marker.scale.setScalar(on?1.21:1)},start(){
+  sim.start();players.visible=true;active=true;frozen=false;direction=[0,0];last=performance.now()
   document.body.classList.add('playing');marker.visible=arrow.visible=true;hud.hidden=false;refresh()
  },key(e){
   if(!active)return
@@ -201,10 +215,11 @@ export function controls({squad,players,ball,shadow,ring,C,leave}){
   if(!frozen&&sim.remaining&&sim.started)ball.rotation.z-=dt*(b.vx*6+u.run*7)
   for(const {i,x,z,angle,foot,run,kick} of sim.team){
    const {p,limbs,body}=squad[i],stride=sin(foot)*run*.64
-   p.position.set(x,0,z);p.rotation.y=angle;body.position.y=.037*abs(stride)
+   const goal=sim.team[i].side===sim.celebrating
+   p.position.set(x,0,z);p.rotation.y=angle;body.position.y=.037*abs(stride)+(goal?.24*abs(sin(foot+i+now*.01)):0)
    for(const {hip,knee,arm,side} of limbs){
     hip.rotation.x=side*stride-(side===1?kick*4:0)
-    knee.rotation.x=max(0,side*stride)*.8;arm.rotation.x=-side*stride*.87-.22
+    knee.rotation.x=max(0,side*stride)*.8;arm.rotation.x=goal?-2.61:-side*stride*.87-.22
    }
   }
  }}

@@ -27,7 +27,7 @@ const scenes=[
 <path fill="#ffe5ab" d="M46 33h28v20H46z"/><path stroke="#a67a41" stroke-width="2" d="M48 33v20m8-20v20m8-20v20m8-20v20M60 22V10"/>
 <path fill="#dc5c46" d="M60 10v8l11-4zm0 10L41 34h38zM43 51h34v5H43z"/><path fill="#fff6de" d="M60 20 49 34h7zm0 0 11 14h-7z"/>`
 ]
-export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,join,clockToZoo,photo,lap}){
+export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,join,clearPitch,clockToZoo,photo,lap}){
  const panel=$('#panel')
  panel.setAttribute('aria-label','공원 즐길 거리')
  panel.innerHTML='<div class="guideTop"><h2>어디부터 가볼까요?</h2><button aria-label="즐길 거리 닫기" class="dismiss">×</button></div><div id="picks"></div><button id="moreFun" aria-expanded="false" aria-controls="allFun">즐길 거리 더 보기</button><div id="allFun" hidden></div>'
@@ -102,9 +102,9 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
   actions.replaceChildren();actions.hidden=!kind
   function add(name,fn){return button(actions,name,fn)}
   function note(text){const s=document.createElement('span');s.textContent=text;actions.append(s)}
-  if(kind==='wet')note('비나 눈이 그치면 경기를 시작해요')
+  if(kind==='wet'){note('비나 눈이 오면 쉬어요');add('맑게 바꾸고 경기 시작',clearPitch)}
   if(kind==='dark'){note('해가 지면 경기를 쉬어요');add('오전 10시로 이동',clockToZoo)}
-  if(kind==='game'){note('5대5 미니 축구 · 60초');add('직접 뛰기 →',join)}
+  if(kind==='game'){note('5대5 미니 축구 · 60초');add('직접 뛰기',join)}
   if(kind==='gate'){note('정문에서 출발해 보세요');add('눈높이 산책',modeFn(11));add('자유 산책',modeFn(5))}
   if(walking){
    for(const i of [5,11,1,0]){
@@ -122,7 +122,7 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
    add('코끼리 가까이 보기',()=>observe(0));add('동물 찾기',modeFn(4))
   }
   if(kind==='follow'){
-   add('다른 동물 보기',modeFn(8));add('다음 동물 →',()=>observe((watching.type+1)%animalNames.length))
+   add('다른 동물 보기',modeFn(8));add('다음 동물',()=>observe((watching.type+1)%animalNames.length))
   }
 
  }

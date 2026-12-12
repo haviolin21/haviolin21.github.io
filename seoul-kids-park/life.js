@@ -55,6 +55,7 @@ export function waterside({scene,cam,pond,forest,leaves,lamps,group,S,D,B,beam,V
   }
   p.scale.setScalar(i?.57:1);ducks.push(p)
  }
+ pond.ducks.push(...ducks)
  const insects=[]
  for(let i=0;i<4;i++){
   let p=group(0,0,0,life),wings=group(0,0,0,p)

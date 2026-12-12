@@ -27,7 +27,7 @@ const scenes=[
 <path fill="#a2c65a" d="M18 9 29 6A13 10 0 1 0 28 13ZM69 51l15-5a16 11 0 1 0 0 9Z"/>
 <path fill="#f9b7ca" d="M68 49q-8-1-9-8l6 2 3-7 3 7 7-3q-2 8-10 9"/>`
 ]
-export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,join,clockToZoo,photo,lap,env}){
+export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,join,clockToZoo,photo,lap}){
  const panel=$('#panel')
  panel.setAttribute('aria-label','공원 즐길 거리')
  panel.innerHTML='<div class="guideTop"><h2>어디부터 가볼까요?</h2><button aria-label="즐길 거리 닫기" class="dismiss">×</button></div><div id="picks"></div><button id="moreFun" aria-expanded="false" aria-controls="allFun">즐길 거리 더 보기</button><div id="allFun" hidden></div>'
@@ -82,7 +82,6 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
  item('음악분수','공연과 음악 감상하기',()=>visit(2))
  item('정문 정류장','신호와 버스 승하차 보기',()=>visit(16))
  item('하루 타임랩스','공원 시계를 빠르게 돌리기',lap)
- item('날씨와 환경음','빗소리와 새소리 켜기',env)
  item('사진 모드','원하는 장면으로 저장',photo)
  const actions=$('#sceneActions')
  let last=''

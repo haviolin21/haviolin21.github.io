@@ -324,3 +324,37 @@ body.fountainView:has(#panel:not([hidden]),#runner:not([hidden]),#places:not([hi
  body.fountainView #player:has(#program:not([hidden])){max-width:94vw;gap:5px;padding:8px}
  #player #program{padding:0 9px;font-size:12px}
 }
+
+/* Weather and calendar */
+#controls #climate:before{display:none}
+#climate svg,#sunTimes svg{stroke:#cb862c}
+body:is([data-weather="1"],[data-weather="4"]) #climate svg{stroke:#65787b}
+body:is([data-weather="2"],[data-weather="3"]) #climate svg{stroke:#44769b}
+#controls #climate[aria-expanded=true]{background:#17473a;color:white}
+#controls #climate[aria-expanded=true] svg{stroke:#d4f2ae}
+#env{right:auto;width:min(320px,calc(100vw - 24px));padding:15px;z-index:8;background:#fffefafc;color:#1a3b31;border-radius:23px;box-shadow:0 9px 34px #102f2926,0 2px 5px #102f2912;letter-spacing:-.025em;overscroll-behavior:contain;scrollbar-width:thin}
+.skyHead,.skyDate,#sunTimes,#sunTimes span{display:flex;align-items:center}
+.skyHead{justify-content:space-between;margin:0 0 11px 3px}
+.skyHead h2{font-size:17px;letter-spacing:-.05em;margin:0}
+#env #skyClose{width:30px;height:30px;padding:0;background:#eaf0e8;color:#587069;font:400 22px system-ui}
+#climates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:#f0f3ec;border-radius:16px;padding:4px}
+#climates button{height:57px;border-radius:13px;flex-direction:column;gap:4px;padding:0;font-size:12px;color:#355547}
+#climates svg{height:21px;width:21px}
+#climates button:hover,#env #skyClose:hover,#env #todayDate:hover{background:#dfebd6}
+#climates button.active{background:#245340;color:white}
+#climates button.active svg{stroke:#d4f2ae}
+.skyDate{margin:14px 0 10px;gap:8px}
+.skyDate label{font-size:13px;font-weight:650;white-space:nowrap}
+#env #visitDate{min-width:0;flex:1;height:37px;background:white;padding:0 8px;font:500 14px system-ui;border-radius:11px;color:#173d32}
+#env #todayDate{background:#e9f2df;color:#24563e;height:37px;border-radius:11px;padding:0 13px;font-size:13px}
+#sunTimes{justify-content:space-evenly;padding:3px 0 14px;color:#54695d}
+#sunTimes span{gap:6px;font-size:12px}
+#sunTimes b{font-size:14px;font-variant-numeric:tabular-nums;color:#1a3b31}
+#sunTimes span+span{border-left:1px solid #d8e1d4;padding-left:17px}
+#sunTimes span+span svg{stroke:#be684b}
+#env #lap{width:100%;border-radius:14px;height:41px;background:#17473a;color:white;font-size:13px}
+#env #lap:hover{background:#285e4c}
+#env #lap svg{stroke:#d4f2ae;width:18px}
+#env #lap.active{background:#d6efa9;color:#17473a}
+#env #lap.active svg{stroke:#17473a;fill:#17473a}
+@media(max-width:700px){#env{padding:12px}#controls #climate{gap:5px}#climate svg{width:17px}}

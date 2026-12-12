@@ -51,7 +51,7 @@ export function createTraffic(scene,road,parked){
   for(let j of [-1,1]){
    box(bodies,0x252a30,0,.145,j*half*.64,w+.035,.29,.32)
    box(lit?lamps:bodies,lit?0xfff4c9:0xd2d9d9,j*w*.32,.417,half,.235,.162,.131)
-   box(lit?lamps:bodies,lit?0xff5234:0x982b22,j*w*.32,.426,-half,.217,.154,.115)
+   box(lit||slot.brake?lamps:bodies,slot.brake?0xff1608:lit?0xff5234:0x982b22,j*w*.32,.426,-half,.217,.154,.115)
   }
  }
  // Outer boulevard follows the existing block edges with rounded corners.
@@ -81,7 +81,11 @@ export function createTraffic(scene,road,parked){
  return function update(minutes,holiday,weather,night,dt,lap,exitFlow=0){
   const base=demand(minutes,holiday,weather)
   const count=Math.min(62,base.count+Math.round(8*exitFlow)),speed=base.speed*(1-.27*exitFlow),parking=base.parking
-  phase=(phase+dt)%21
+  const nextPhase=(phase+dt)%21
+  // Let a vehicle already past its stop line finish crossing before releasing walkers.
+  const occupied=phase<12&&nextPhase>=12&&lanes.slice(0,2).some(lane=>lane.slots.some(o=>
+   o.active&&Math.abs(o.u-.894)*road.getLength()<1.58+(o.bus?1.67:o.suv?1.03:.94)))
+  phase=occupied?11.999:nextPhase
   let dwell=0
   const lit=night||weather>=2
   const seek=lap||previous<0||previousDay!==holiday||Math.abs(minutes-previous)>8||!dt
@@ -98,7 +102,7 @@ export function createTraffic(scene,road,parked){
     if(!slot.active){
      slot.u=u
      // Keep spawning cars clear of pedestrians and any vehicles already queued.
-     if(inner&&phase>=9&&Math.abs(u-.894)*length<4)continue
+     if(inner&&phase>=9&&Math.abs(u-.894)*length<4.3)continue
      if(inner&&lane.slots.some(o=>o.active&&Math.min(wrap(u-o.u),wrap(o.u-u))*length<4.1))continue
     }
     if(seek||slot.active===undefined||Math.abs(Math.sin(4*Math.PI*slot.u))<.14){
@@ -109,7 +113,7 @@ export function createTraffic(scene,road,parked){
     let advance=step
     if(inner){
      const stop=wrap((.894-slot.u)*dir)*length
-     const gap=slot.bus?3.42:2.83
+     const gap=2.27+(slot.bus?1.67:slot.suv?1.03:.94)
      if(phase>=9&&stop>=gap-.001){
       const remaining=Math.max(0,stop-gap)
       advance=Math.min(advance,remaining/length,step*Math.min(1,.14+remaining/4))
@@ -129,6 +133,7 @@ export function createTraffic(scene,road,parked){
       advance=Math.min(advance,Math.max(0,ahead-(other.bus?1.7:1.05)-(slot.bus?1.7:1.05)-.53)/length)
      }
     }
+    if(dt>0)slot.brake=advance<step*.65
     slot.next=wrap(slot.u+dir*advance)
    }
    for(const slot of lane.slots){

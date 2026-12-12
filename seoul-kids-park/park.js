@@ -1,7 +1,7 @@
 import {football} from './football.js'
 import {guide} from './guide.js?v=match1'
-import {daylight,seasonDates,streetLife,departures,fountain} from './day.js'
-import {createTraffic} from './traffic.js?v=day1'
+import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=street2'
+import {createTraffic} from './traffic.js?v=street2'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
 import {soundscape} from './soundscape.js'
 import {waterside} from './life.js'
@@ -77,7 +77,10 @@ for(let i=0;i<=n;i++){let a=curve.getPointAt(i/n),b=curve.getTangentAt(i/n),u=V(
 let g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();let o=obj(g,color,0,0,0);o.castShadow=false;paths.push([curve.getSpacedPoints(n),width]);return curve}
 const road=trail([[-43,33],[-16,35],[19,35],[44,33],[51,25],[51,-22],[45,-32],[12,-35],[-39,-34],[-50,-29],[-51,15],[-49,28]],3.9,0x636767,true,.025)
 function orient(o,curve,u){let v=curve.getTangentAt(u);o.position.copy(curve.getPointAt(u));o.rotation.y=Math.atan2(v.x,v.z)}
-for(let i=0;i<110;i++)orient(B(white,0,0,0,.11,.027,1.1),road,i/110)
+for(let i=0;i<110;i++){
+ if(Math.abs(i/110-.894)*road.getLength()<3.2)continue
+ orient(B(white,0,0,0,.085,.022,1.1),road,i/110)
+}
 // Local coordinates follow the official park visitor map. North is -Z.
 let loop=trail([[-32,2],[-30,-12],[-25,-21],[-20,-24],[2,-28],[12,-26],[15,-16],[22,-9],[29,0],[27,12],[21,20],[11,25],[-9,26],[-27,21]],1.55,0xbba791,true)
 const walk=trail([[-48,2],[-42,1],[-33,-1],[-28,1],[-23,2],[-17,4],[-12,9],[-5,13],[3,14],[9,10],[12,5],[11,0],[7,-5],[7,-11],[14,-12],[22,-9],[31,-11],[42,-15],[46,-17],[49,-19]],2.22)
@@ -195,10 +198,10 @@ building(X,Z,(8.6/n)*(.76+rand()*.23),2.4+rand()*.93,tall?6+rand()*6:1+rand()**2
 for(let j of [-1,1]){
 B(asphalt,0,.008,40*j,119,.04,7.9);B(asphalt,56*j,.008,0,7.6,.04,74)
 for(let i=-54;i<55;i+=2){
-B(0xe7d7ab,i,.04,40*j,1.22,.015,.056)
+if(Math.abs(i+21.8)>2)B(0xe7d7ab,i,.04,40*j,1.22,.015,.056)
 if(i%4===0&&i!==-24)tree(i,37.9*j,1.8+rand()*1.2)}
 for(let i=-33;i<=33;i+=2){B(white,56*j,.04,i,.055,.01,1.13);if(rand()<.62)tree(54.66*j,i,2.5)}
-for(let i=0;i<8;i++)B(white,-23+i*.34,.05,40*j,.19,.02,6.2)}
+for(let i=-7;i<=7;i++)B(white,-21.8,.05,40*j+i*.48,2.6,.02,.245)}
 for(let j of [-1,1]){
 B(0x91937f,0,.034,j*37.87,108,.074,1.38)
 for(let k=0;k<3;k++)B(0xd7d2b6,0,.04,j*(39+k*1.79),108,.016,.05)
@@ -373,7 +376,7 @@ for(let k=0;k<6;k++)B(0xc8c8c0,0,.1+k*.1,1.54-k*.15,2.9,.13,.17,p)
 for(let a of [-1,1])D(ink,a*1.42,1,0,.096,2,p)
 B(c,0,2,0,3.5,.42,1.64,p);label(title,0,2,.842,3.04,.41,p,'#ffffff')}
 station(-48,4,0x657731,'어린이대공원역');station(48,-22,0x825ba3,'아차산역')
-for(let k=0;k<10;k++)B(white,-51.95,.092,1+k*.29,4.6,.025,.158)
+
 for(let a of [-1,1])for(let i=0;i<9;i++)B(0xc1b7a5,-42+a*2,.055,1+i*.49,5.4,.1,.45)
 D(0xbdb19d,-8,.07,4,8,.13)
 for(let j=0;j<6;j++)for(let i=-9;i<=9;i++){
@@ -579,7 +582,9 @@ for(let k=0;k<3;k++){let p=group(-28+k*.73,.09,-1.1);p.rotation.y=2.5
 D(k===0?ink:blue,0,.29,0,.2,.53,p);S(0x754633,0,.63,0,.2,.23,.21,p)
 if(k===0){B(ink,0,.58,.16,.22,.12,.12,p);for(let a of [-1,1])beam(0xd8a574,V(a*.1,.46,0),V(a*.1,.6,.18),.06,p)}}
 const traffic=createTraffic(scene,road,parked)
-const streets=streetLife({scene,world,group,B,D,S,beam,V,paths,walk,loop,orient,white,ink,wood,label})
+// At the model's human scale, a .58-unit eye height is about 1.54 m.
+const runLength=500,metresPerUnit=runLength/loop.getLength()
+const streets=streetLife({scene,world,road,metresPerUnit,group,B,D,S,beam,V,paths,walk,loop,orient,white,ink,wood,label})
 // Preserve the existing seeded pedestrian outfits and routes.
 for(let i=0;i<34;i++)rand()
 const people=[]
@@ -809,7 +814,7 @@ p.scale.y=i===48?3.35+2.8*bar+1.15*pulse:i<24?2.35+1.42*round+.72*pulse:3.22-1.5
 if(performing)mist.color.setHSL(.5+.085*sin(beat*pi/12),.6,.64+.21*bar)}
 
 let view=0,move=null,mode=-1,elapsed=0,found=new Set(),ride=0
-const views=[[0,0,0,139,.645,-.46],[-42,2,1,27,.248,-1.17],[-24,.34,-5,25,.56,-.21],[14,1,11,62,.82,-.12],[29,4,-18,44,.55,.2],[12,3,-7,23,.44,-.51],[-1,1.7,8,20,.39,.31],[0,0,0,160,1.569,0],[-36,1.7,-13,23,.4,.06],[-18,1,-1,16,.4,.45],[-8,1,4,21,.55,.1],[-21.8,.08,11.22,23,.97,.32],[46,1,-17,17,.35,1.82],[-48,1,4,23,.55,-.65],[48,1,-22,21,.48,.61],[-62,3,-4,26,.43,.17],[-51.3,.4,5.7,35,.82,-1.03],[33,.24,16,21,.86,.12]]
+const views=[[0,0,0,139,.645,-.46],[-42,2,1,27,.248,-1.17],[-24,.34,-5,25,.56,-.21],[14,1,11,62,.82,-.12],[29,4,-18,44,.55,.2],[12,3,-7,23,.44,-.51],[-1,1.7,8,20,.39,.31],[0,0,0,160,1.569,0],[-36,1.7,-13,23,.4,.06],[-18,1,-1,16,.4,.45],[-8,1,4,21,.55,.1],[-21.8,.08,11.22,23,.97,.32],[46,1,-17,17,.35,1.82],[-50.93,.45,2.85,24,.79,-.41],[48,1,-22,21,.48,.61],[-62,3,-4,26,.43,.17],[-51.3,.4,5.7,35,.82,-1.03],[33,.24,16,21,.86,.12]]
 function go(i,instant=false){
 view=i;concert(i===2);$('#pondHint').hidden=i!==11;document.body.classList.toggle("closeup",view!==0&&view!==7);mark(nav,i);let [x,y,z,d,a,b]=views[i];d*=i===17?Math.max(1.16,1.9/cam.aspect):i===0? Math.max(1.92,2.96/cam.aspect):i===7?Math.max(1.8,2.52/cam.aspect):Math.max(1.34,1.66/cam.aspect)
 let dest=V(x,y,z),eye=dest.clone().addScaledVector(V(sin(b)*cos(a),sin(a),cos(b)*cos(a)),d)
@@ -841,7 +846,7 @@ function zoom(k){if(mode===5||!orbit.enabled){cam.fov=T.MathUtils.clamp(cam.fov*
 $('#plus').onclick=()=>zoom(.77);$('#minus').onclick=()=>zoom(1.3)
 $('#north').onclick=()=>{quit();let a=cam.position.clone().sub(orbit.target);a.set(0,a.y,Math.hypot(a.x,a.z));move={from:cam.position.clone(),old:orbit.target.clone(),eye:orbit.target.clone().add(a),dest:orbit.target.clone(),start:performance.now()}}
 quit();$('#tour').onclick=()=>{if(mode>=0){if(mode===10){quit();go(11);return}if(mode===3&&paused)$('#pause').click();quit();go(0)}else popup('#panel')}
-let runSeconds=0,runMeters=0,runLength=Math.round(loop.getLength()*8)
+let runSeconds=0,runMeters=0,lastCrowdTime=0
 function enter(i){
 if(rides.includes(i)&&!operates(hours,minutes,weather,i)){quit();go(4);return}
 quit();move=null;elapsed=0;mode=i;document.body.classList.add('closeup')
@@ -852,7 +857,7 @@ if(i===4||i===8){go(3);found.clear();if(i===4)hunt();else $('#msg').textContent=
 if(i===10){walking.set(-21.93,1.26,13.85);heading=Math.PI+.025;pitch=-.39;$('#msg').textContent='나무다리 · 끌어서 둘러보고 수면을 눌러 보세요'}
 if(i===11){heading=0;pitch=-.05;$('#msg').textContent='자동으로 걸어요 · 화면을 끌어 둘러보세요'}
 if(i===5){walking.set(-46,.68,2);heading=1.82;pitch=0;pad.hidden=false;$('#msg').textContent='WASD 또는 조이스틱으로 이동 · 화면을 끌어 둘러보기'}
-if(i===3){people.forEach(person=>person.lastRun=0);runMeters=runSeconds=steps=0;runStamp=performance.now();document.body.classList.add('running');$('#stats').hidden=false;$('#msg').hidden=true;showRun()}
+if(i===3){lastCrowdTime=runMeters=runSeconds=steps=0;runStamp=performance.now();document.body.classList.add('running');$('#stats').hidden=false;$('#msg').hidden=true;showRun()}
 
 if(paused)$('#pause').click()}
 const rideButtons=new Map()
@@ -882,7 +887,7 @@ document.addEventListener('visibilitychange',()=>{
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const course=loop.getSpacedPoints(120).map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+p.z.toFixed(2)).join('')+'Z'
 document.querySelectorAll('.route').forEach(el=>el.innerHTML='<path d="'+course+'" stroke="#ffffff38" stroke-width="6"/><path d="'+course+'" stroke="#ceefa1" stroke-width="1.65"/><circle cx="-31" cy="2" r="3" fill="#f49055" stroke="white" stroke-width="1.3"/>')
-$('#courseLength').textContent='한 바퀴 약 '+len.toFixed(2)+' km · 모형 기준'
+$('#courseLength').textContent='한 바퀴 500m · 모형 기준'
 $('#runOpen').innerHTML='<svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="M5 10l4-3 5 1-4 6 5 3-2 5M13 9l4 4 4-1M10 14l-4 5H2"/></svg>러닝'
 function openPace(){if(mode>=0){quit();go(0)}popup('#runner')}
 $('#runOpen').onclick=openPace;$('#cancelRun').onclick=()=>$('#runner').hidden=true
@@ -1066,24 +1071,26 @@ function updateRides(dt){
 }
 function frame(now){
 if(mode===3)tickRun()
+const crowdSeconds=mode===3?runSeconds-lastCrowdTime:null
+lastCrowdTime=runSeconds
 let dt=Math.max(0,Math.min(.15,(now-prev)/1000))*(paused?0:mode===3?1:speed);prev=now;t+=dt;elapsed+=dt;minutes=(minutes+dt*(lap?12:.25))%1440
 if(Math.floor(minutes)!==last){last=Math.floor(minutes);lighting()}
 updateRides(dt)
 const waves=departures(minutes,hours.end)
 const signal=traffic(minutes,hours.holiday,weather,nightLights[3].visible,dt,lap,Math.max(...waves))
 const stopCard=$('#stopCard')
-const atStop=view===16&&mode===-1&&!photo
+const atStop=(view===16||view===13)&&mode===-1&&!photo
 if(stopCard.hidden===atStop)stopCard.hidden=!atStop
 if(atStop){
- const status=signal.phase<9?'차량 통행':signal.phase<12?'차량 정지 준비':signal.phase<19?'보행자 횡단':'신호 대기'
- const bus=signal.dwell>0?(signal.dwell<2.25?'하차 중':'승차 중'):'정문 정류장'
+ const status=signal.phase<9?'차량 통행':signal.phase<12?'차량 정지 준비':signal.phase<19?'보행자 횡단 · '+Math.ceil(19-signal.phase)+'초':'신호 대기'
+ const bus=view===13?'어린이대공원역':signal.dwell>0?(signal.dwell<2.25?'하차 중':'승차 중'):'정문 정류장'
  if(stopCard.dataset.state!==status+bus){
   stopCard.dataset.state=status+bus
   stopCard.firstElementChild.textContent=bus
   stopCard.lastElementChild.textContent=status
  }
 }
-const damp=streets({t,dt,minutes,holiday:hours.holiday,weather,end:hours.end,...signal,lap})
+const damp=streets({t,dt,crowdSeconds,minutes,holiday:hours.holiday,weather,end:hours.end,...signal,lap})
 const moisture=Math.round(damp*20)
 if(scene.userData.wetKey!==moisture||scene.userData.surface!==weather+season*10){
  scene.userData.wetKey=moisture;scene.userData.surface=weather+season*10
@@ -1098,15 +1105,16 @@ birds.forEach((b,i)=>{let a=t*.19+i*.076;b.visible=day&&weather!==2;b.position.s
 people.forEach(({p,c,start,rate,legs,side},i)=>{const family=i>=84&&i<90,school=i>=90
 p.visible=minutes>315&&minutes<1320&&((day||i%4===0)&&(weather!==2||i%3===0))&&
  (school?!hours.holiday&&minutes>=570&&minutes<750&&weather!==2:family?minutes>=630&&minutes<1050&&weather!==2:minutes<480?i%5===0:minutes<600||minutes>1140?i%2===0:hours.holiday||i%3!==0);
-// Preserve positions when switching modes. On the running course, walkers
-// cover 1.1–1.5 m/s and joggers 2.6–3.4 m/s at the same scale as the player.
 const onCourse=mode===3&&c===loop
-const mps=(rate>.005?2.6:1.1)+(i%5)*.1+(rate>.005?(i%3)*.4:0)
-const delta=onCourse?runSeconds-(people[i].lastRun??0):dt
-people[i].lastRun=mode===3?runSeconds:0
-people[i].progress=((people[i].progress??start)+delta*(onCourse?mps/runLength:rate))%1
-orient(p,c,people[i].progress);p.translateX(onCourse ? .28+side*.55 : side);if(!legs.length||!p.visible)return
-let stride=sin(t*(rate>.005?10:6.8)+i)*.45
+const jog=rate>.005&&!family&&!school
+const mps=family?1.24:school?1.1:jog?2.6+(i%3)*.4:1.1+(i%5)*.1
+const delta=crowdSeconds??dt
+const walker=people[i]
+walker.progress=((walker.progress??start)+delta*mps/(c.getLength()*metresPerUnit))%1
+orient(p,c,walker.progress)
+p.translateX(onCourse ? .3+side*.53 : side)
+if(!legs.length||!p.visible)return
+let stride=sin(walker.progress*c.getLength()*metresPerUnit*pi/(jog?1.07:.71)+i)*.45
 legs[0].rotation.x=stride;legs[1].rotation.x=-stride
 p.position.y+=.024*Math.abs(stride)
 for(let {arm,j} of p.userData.arms)arm.rotation.x=-j*stride*.8
@@ -1122,5 +1130,7 @@ let range=cam.position.distanceTo(orbit.target)
 scene.fog.near=Math.max(8,range-[21,34,44,36,70][weather]);scene.fog.far=range+[130,102,83,89,45][weather]
 shore(t,season,weather,nightLights[3].visible,skyColor)
 r.render(scene,cam);climateFrame();requestAnimationFrame(frame)}
+if(location.hash==='#crosswalk'){quit();go(13,true)}
+if(location.hash==='#sprint'){setPace(180);enter(3)}
 if(location.hash==='#football'){quit();go(17,true)}
 frame(performance.now())

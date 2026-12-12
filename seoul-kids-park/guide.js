@@ -69,6 +69,7 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
  item('아이의 시선','낮은 눈높이로 걷기',modeFn(1))
  item('공원 산책','하늘에서 길 따라가기',modeFn(0))
  item('러닝','페이스를 정하고 달리기',openPace)
+ item('축구장','5대5 미니 축구 보기',()=>visit(17))
  item('정문','정문에서 산책 시작',()=>visit(1))
  heading(all,'동물과 연못')
  item('동물 관찰','동물을 골라 따라가기',modeFn(8))
@@ -85,8 +86,8 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
  item('사진 모드','원하는 장면으로 저장',photo)
  const actions=$('#sceneActions')
  let last=''
- function update(view,mode,watching){
-  let kind=''
+ function update(view,mode,watching,match){
+  let kind=view===17&&mode===-1?match:''
   if(mode===-1&&view===1)kind='gate'
   if(mode===-1&&view===4)kind='rides'
   if(mode===11||mode===5||mode===1||mode===0)kind='walk'
@@ -96,6 +97,9 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
   last=key;actions.replaceChildren();actions.hidden=!kind
   function add(name,fn){return button(actions,name,fn)}
   function note(text){const s=document.createElement('span');s.textContent=text;actions.append(s)}
+  if(kind==='wet')note('비나 눈이 그치면 경기를 시작해요')
+  if(kind==='dark'){note('해가 지면 경기를 쉬어요');add('오전 10시로 이동',clockToZoo)}
+  if(kind==='game')note('미니 축구 · 빨강 팀 vs 파랑 팀')
   if(kind==='gate'){note('정문에서 출발해 보세요');add('눈높이 산책',modeFn(11));add('자유 산책',modeFn(5))}
   if(kind==='rides')add('놀이기구 고르기',()=>{
    if(panel.hidden)$('#tour').click()

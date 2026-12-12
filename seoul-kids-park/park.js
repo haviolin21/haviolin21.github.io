@@ -1,4 +1,5 @@
-import {guide} from './guide.js'
+import {football} from './football.js'
+import {guide} from './guide.js?v=match1'
 import {daylight,seasonDates,streetLife,departures,fountain} from './day.js'
 import {createTraffic} from './traffic.js?v=day1'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
@@ -386,6 +387,7 @@ const pond=createPond({scene,world,cam,cpu:r.cpu}),lotuses=pond.pads
 for(let i=0;i<288;i++)rand()
 for(let i=0;i<37;i++){B(0x83644a,-27+i*.3,.39,13.8,.28,.14,1.24)
 if(i%3===0)for(let j of [-1,1])D(wood,-27+i*.3,.49,13.8+j*.61,.077,.96)}
+const match=football({group,B,S,D,scene,world})
 B(0x95745d,33,.078,16,12,.13,8)
 B(0x608e61,33,.165,16,10,.06,6)
 for(let j of [-1,1]){B(white,33,.207,16+2.7*j,9.5,.025,.054);B(white,33+4.75*j,.2,16,.06,.025,5.45)}
@@ -807,9 +809,9 @@ p.scale.y=i===48?3.35+2.8*bar+1.15*pulse:i<24?2.35+1.42*round+.72*pulse:3.22-1.5
 if(performing)mist.color.setHSL(.5+.085*sin(beat*pi/12),.6,.64+.21*bar)}
 
 let view=0,move=null,mode=-1,elapsed=0,found=new Set(),ride=0
-const views=[[0,0,0,139,.645,-.46],[-42,2,1,27,.248,-1.17],[-24,.34,-5,25,.56,-.21],[14,1,11,62,.82,-.12],[29,4,-18,44,.55,.2],[12,3,-7,23,.44,-.51],[-1,1.7,8,20,.39,.31],[0,0,0,160,1.569,0],[-36,1.7,-13,23,.4,.06],[-18,1,-1,16,.4,.45],[-8,1,4,21,.55,.1],[-21.8,.08,11.22,23,.97,.32],[46,1,-17,17,.35,1.82],[-48,1,4,23,.55,-.65],[48,1,-22,21,.48,.61],[-62,3,-4,26,.43,.17],[-51.3,.4,5.7,35,.82,-1.03]]
+const views=[[0,0,0,139,.645,-.46],[-42,2,1,27,.248,-1.17],[-24,.34,-5,25,.56,-.21],[14,1,11,62,.82,-.12],[29,4,-18,44,.55,.2],[12,3,-7,23,.44,-.51],[-1,1.7,8,20,.39,.31],[0,0,0,160,1.569,0],[-36,1.7,-13,23,.4,.06],[-18,1,-1,16,.4,.45],[-8,1,4,21,.55,.1],[-21.8,.08,11.22,23,.97,.32],[46,1,-17,17,.35,1.82],[-48,1,4,23,.55,-.65],[48,1,-22,21,.48,.61],[-62,3,-4,26,.43,.17],[-51.3,.4,5.7,35,.82,-1.03],[33,.24,16,21,.86,.12]]
 function go(i,instant=false){
-view=i;concert(i===2);$('#pondHint').hidden=i!==11;document.body.classList.toggle("closeup",view!==0&&view!==7);mark(nav,i);let [x,y,z,d,a,b]=views[i];d*=i===0? Math.max(1.92,2.96/cam.aspect):i===7?Math.max(1.8,2.52/cam.aspect):Math.max(1.34,1.66/cam.aspect)
+view=i;concert(i===2);$('#pondHint').hidden=i!==11;document.body.classList.toggle("closeup",view!==0&&view!==7);mark(nav,i);let [x,y,z,d,a,b]=views[i];d*=i===17?Math.max(1.16,1.9/cam.aspect):i===0? Math.max(1.92,2.96/cam.aspect):i===7?Math.max(1.8,2.52/cam.aspect):Math.max(1.34,1.66/cam.aspect)
 let dest=V(x,y,z),eye=dest.clone().addScaledVector(V(sin(b)*cos(a),sin(a),cos(b)*cos(a)),d)
 move={from:cam.position.clone(),old:orbit.target.clone(),eye,dest,start:performance.now()-(instant?2000:0)}}
 let walking=V(-46,.73,2),heading=1.82,pitch=0,stick=[0,0],keys=new Set(),drag=null,observing=0,observed=null,photo=false
@@ -825,7 +827,7 @@ $('#tour').innerHTML=icon('산책')+'즐길 거리';stick=[0,0];keys.clear();dra
 let nav=buttons('nav','전경 정문 음악분수 동물원 놀이동산 팔각당 식물원 위에서',i=>{quit();go(i)})
 function visit(i){quit();go(i)}
 for(let [title,items] of [
- ['공원 안',[[11,'생태연못'],[3,'동물원'],[2,'음악분수'],[4,'놀이동산'],[5,'팔각당'],[6,'식물원'],[8,'서울상상나라'],[9,'꿈마루'],[10,'숲속의무대']]],
+ ['공원 안',[[11,'생태연못'],[3,'동물원'],[17,'축구장'],[2,'음악분수'],[4,'놀이동산'],[5,'팔각당'],[6,'식물원'],[8,'서울상상나라'],[9,'꿈마루'],[10,'숲속의무대']]],
  ['출입구와 주변',[[1,'정문'],[12,'후문'],[13,'어린이대공원역'],[14,'아차산역'],[16,'정문 정류장'],[15,'세종대학교']]]
 ]){
  let h=document.createElement('h3');h.textContent=title;$('#places').append(h)
@@ -923,6 +925,12 @@ r.domElement.onpointerup=e=>{
 drag=null
 if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return
 if(photo){if(document.body.classList.contains('clean'))document.body.classList.remove('clean');return}
+if(mode===-1&&[0,7].includes(view)){
+ const ray=new T.Raycaster()
+ ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam)
+ const hit=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-.2),V())
+ if(hit&&Math.abs(hit.x-33)<6&&Math.abs(hit.z-16)<4){visit(17);return}
+}
 if(mode===10){pond.touch(e,true);return}
 if(mode===-1&&[0,7,11].includes(view)&&pond.touch(e,view===11)){
 if(view!==11){quit();go(11)}
@@ -1084,7 +1092,7 @@ if(scene.userData.wetKey!==moisture||scene.userData.surface!==weather+season*10)
 }
 cars.forEach((p,i)=>{p.visible=mode!==2;let u=(ride-i*.019+1)%1;p.position.copy(rail.getPointAt(u));p.lookAt(p.position.clone().add(rail.getTangentAt(u)))})
 updateShow();nightLights[0].visible=sprayGroup.visible&&nightLights[3].visible;choreography()
-flow();fauna();zooSchedule();hints(view,mode,observed);pond.update(dt,season,weather)
+flow();fauna();zooSchedule();match(dt,day,weather);hints(view,mode,observed,weather===2||weather===3?"wet":day?"game":"dark");pond.update(dt,season,weather)
 wind.value=t*(weather===2?3:1.48)
 birds.forEach((b,i)=>{let a=t*.19+i*.076;b.visible=day&&weather!==2;b.position.set(26*sin(a)+i,8+sin(t+i)+i*.31,15*cos(a)+i);b.rotation.y=pi/2+a;b.children[1].rotation.z=sin(t*9+i)*.75;b.children[2].rotation.z=-b.children[1].rotation.z})
 people.forEach(({p,c,start,rate,legs,side},i)=>{const family=i>=84&&i<90,school=i>=90
@@ -1114,4 +1122,5 @@ let range=cam.position.distanceTo(orbit.target)
 scene.fog.near=Math.max(8,range-[21,34,44,36,70][weather]);scene.fog.far=range+[130,102,83,89,45][weather]
 shore(t,season,weather,nightLights[3].visible,skyColor)
 r.render(scene,cam);climateFrame();requestAnimationFrame(frame)}
+if(location.hash==='#football'){quit();go(17,true)}
 frame(performance.now())

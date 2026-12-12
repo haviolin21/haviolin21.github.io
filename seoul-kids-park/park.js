@@ -1,5 +1,5 @@
 import {outdoors,runSound} from './outdoors.js'
-import {football} from './football.js?v=play1'
+import {football} from './football.js?v=menu1'
 import {guide} from './guide.js?v=play1'
 import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=play1'
 import {createTraffic} from './traffic.js?v=play1'
@@ -660,6 +660,8 @@ let flakes=new T.BufferGeometry(),pos=new Float32Array(1200*3)
 for(let i=0;i<pos.length;i+=3){pos[i]=rand()*100-50;pos[i+1]=rand()*22;pos[i+2]=rand()*65-33}
 flakes.setAttribute('position',new T.BufferAttribute(pos,3));let snow=new T.Points(flakes,new T.PointsMaterial({size:.19,color:0xffd3e4}));scene.add(snow)
 const icons={
+즐김:'M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4ZM19 2V8M16 5H22M19 17V21M17 19H21',
+장소:'M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21',
 봄:'M12 9C4 0 1 10 7 12c-9 6 1 12 4 5 3 10 12 3 6-3 10 0 5-11-2-6 2-9-9-7-3 1ZM14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
 여름:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
 가을:'M4 18C0 4 15 7 20 2c1 16-5 20-16 16Zm-2 4 13-12',
@@ -862,7 +864,7 @@ delete $('#msg').dataset.rest;concert(false);$('#pondHint').hidden=true;document
 document.body.classList.toggle('closeup',view!==0&&view!==7)
 cam.fov=20;cam.updateProjectionMatrix();mode=-1;orbit.enabled=true;observed=null
 for(let id of ['#runner','#stats','#panel','#msg','#places','#env','#joystick'])$(id).hidden=true
-$('#tour').innerHTML=icon('산책')+'즐길 거리';stick=[0,0];keys.clear();drag=null;pad.firstElementChild.style.transform='none'}
+$('#tour').innerHTML=icon('즐김')+'즐길 거리';stick=[0,0];keys.clear();drag=null;pad.firstElementChild.style.transform='none'}
 let nav=buttons('nav','전경 정문 음악분수 동물원 놀이동산 팔각당 식물원 위에서',i=>{quit();go(i)})
 function visit(i){quit();go(i)}
 for(let [title,items] of [
@@ -871,6 +873,16 @@ for(let [title,items] of [
 ]){
  let h=document.createElement('h3');h.textContent=title;$('#places').append(h)
  for(let [i,name] of items){let b=document.createElement('button');b.textContent=name;b.onclick=()=>visit(i);$('#places').append(b)}
+}
+$('#explore').innerHTML=icon('장소')+'주요 장소'
+$('#footballOpen').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" d="M12 8l4 3-1.5 4.5h-5L8 11Z"/><path d="M12 8V4l-3-1m3 1 3-1M8 11 4 10 2 13m2-3 1-5m11 6 4-1 2 3m-2-3-1-5M9.5 15.5 7 19l3 2m4.5-5.5L17 19l-3 2"/></svg>축구 게임'
+$('#footballOpen').onclick=()=>{visit(17);join()}
+for(const [button,panel] of [['explore','places'],['runOpen','runner']]){
+ const b=$('#'+button),p=$('#'+panel)
+ const sync=()=>b.setAttribute('aria-expanded',String(!p.hidden))
+ b.setAttribute('aria-controls',panel)
+ new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['hidden']})
+ sync()
 }
 $('#explore').onclick=()=>popup('#places')
 function size(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);wet.width=innerWidth;wet.height=innerHeight;if(mode===12)matchCamera();else if(mode<0&&!photo)go(view,true)}
@@ -899,7 +911,7 @@ const hints=guide({$,join,enter,visit,observe,zooOpen,animalNames,tours,rideButt
  clockToZoo:()=>{minutes=600;lighting();fauna();zooSchedule()},
  photo:()=>$('#save').click(),lap:()=>{visit(0);if(!lap)$('#lap').click();popup('#env')},env:()=>popup('#env')})
 $('#tour').setAttribute('aria-controls','panel')
-$('#explore').setAttribute('aria-controls','places')
+
 $('#bridge').onclick=()=>enter(10)
 function clock(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 const pace=$('#pace'),dial=$('#liveDial'),len=runLength/1000

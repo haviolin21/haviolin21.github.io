@@ -7,7 +7,7 @@ const home=[[-4.36,0],[-2.34,-1.15],[-2.05,1.24],[-.78,-1.72],[-.3,.02]]
 export function game(){
  const team=Array.from({length:10},(_,i)=>({i,side:i<5?1:-1,keeper:i%5===0}))
  const ball={x:0,z:0,vx:0,vz:0,y:0},score=[0,0]
- let owner,user,receiver,hold,air,shot,notice,ttl,freeze,remaining,serve,passer,started,tackleWait
+ let owner,user,receiver,hold,air,shot,closeShot,notice,ttl,freeze,remaining,serve,passer,started,tackleWait
  function say(s,time=1){notice=s;ttl=time}
  function take(p){
   owner=p;receiver=null;hold=0;shot=false;ball.vx=ball.vz=ball.y=0
@@ -29,6 +29,7 @@ export function game(){
   passer=owner;passer.angle=a;passer.kick=.23
   ball.vx=sin(a)*speed;ball.vz=cos(a)*speed
   owner=null;receiver=pass;air=0;shot=!pass
+  closeShot=shot&&passer.side===1&&ball.x>1.15
  }
  function act(kind,dx=0,dz=0){
   if(freeze>0||!remaining)return
@@ -66,8 +67,13 @@ export function game(){
    let tx=x*s+ball.x*.46,tz=z*s+ball.z*.28+.31*sin(remaining*1.67+p.i),speed=1.24
    if(p.keeper){
     tx=x*s;tz=bound(ball.z*.46,.57)
-    if(shot&&ball.vx*s<0&&abs(ball.x-p.x)<1.75)tz=bound(ball.z+(p.x-ball.x)*ball.vz/ball.vx,.6)
-    speed=.99
+    // On closer shots the blue keeper reacts later. The home keeper still
+    // reacts immediately, and passing or claiming a loose ball is unchanged.
+    const defending=shot&&ball.vx*s<0
+    const guest=defending&&s<0&&closeShot
+    if(guest&&air<.12)tz=p.z
+    else if(defending&&abs(ball.x-p.x)<1.75)tz=bound(ball.z+(p.x-ball.x)*ball.vz/ball.vx,.6)
+    speed=guest ? .82 : .99
    }else if(p===user){
     tx=p.x+dx;tz=p.z+dz;speed=2.65
    }else if(p===receiver){
@@ -116,7 +122,7 @@ export function game(){
   const hit=team.filter(p=>{
    if(p===passer&&air<=.34)return false
    if(passer.keeper&&p!==receiver&&(air<=.14||ball.y>=.18))return false
-   const reach=p.keeper ? .37 : p===receiver ? .39 : shot ? .175 : .235
+   const reach=p.keeper ? (p.side<0&&shot&&closeShot&&ball.vx>0 ? .33 : .37) : p===receiver ? .39 : shot ? .175 : .235
    return dist(p,ball)<reach
   }).sort((a,b)=>dist(a,ball)-dist(b,ball))[0]
   if(hit){if(hit.keeper)say('골키퍼 선방!',.75);take(hit);return}

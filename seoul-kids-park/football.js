@@ -1,4 +1,4 @@
-import {controls} from './kickoff.js'
+import {controls} from './kickoff.js?v=menu1'
 // Local pitch coordinates: the goals face along X. The two halves of
 // the passing drill mirror each other, ending with a goalkeeper save.
 export function football({group,B,S,D,scene,world,ring,C,leave}){

@@ -213,3 +213,39 @@ body.playing #joystick{bottom:5%;left:4%;z-index:5}
 #stepsAudio:before{content:"발소리 · 호흡 / "}
 #stepsAudio[aria-pressed=true]{background:#d2efac}
 body.playing:has(#matchOverlay:not([hidden])) #joystick{display:none}
+
+/* Shared park shortcuts and their drawers */
+#parkMenu{width:338px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;gap:3px;border-radius:21px;background:#fffef8f5;box-shadow:0 5px 22px #14383126,inset 0 0 0 1px #ffffffa8;backdrop-filter:blur(16px);bottom:auto;top:119px}
+#parkMenu button[id]{width:100%;min-width:0;height:56px;padding:0;gap:4px;flex-direction:column;color:#29493c;background:transparent;box-shadow:none;font-size:13px;font-weight:680;letter-spacing:-.035em;border-radius:16px;line-height:1.25;white-space:nowrap}
+#parkMenu button svg{width:21px;height:21px;stroke:#397159;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#parkMenu button[id]:hover{background:#e6f0df}
+#parkMenu button[id]:focus-visible{outline:2px solid #639543;outline-offset:-2px}
+#parkMenu button[id][aria-expanded=true],#parkMenu #tour:not(:has(svg)){background:#17473a;color:white}
+#parkMenu button[id][aria-expanded=true] svg{stroke:#d4f2ae}
+body.running #parkMenu{display:flex;width:auto}
+body.running #parkMenu #footballOpen{display:none}
+body.running #parkMenu #tour{height:38px;padding:0 16px}
+@media(min-width:701px) and (min-height:621px){
+ body :is(#places,#panel,#runner){top:195px;bottom:auto;width:338px;max-height:calc(100dvh - 280px)}
+}
+@media(max-width:700px){
+ #parkMenu{top:auto;bottom:84px;width:min(350px,calc(94vw - 51px))}
+ #parkMenu button[id]{height:50px;gap:3px;font-size:12px}
+ #parkMenu button svg{width:19px;height:19px}
+ body :is(#places,#panel,#runner){bottom:152px;max-height:calc(100dvh - 326px)}
+ #panel:not(.expanded){width:min(350px,calc(94vw - 51px))}
+ body.running #parkMenu{bottom:148px}
+}
+@media(max-height:620px){
+ #parkMenu{bottom:75px;top:auto}
+ body :is(#places,#panel,#runner){top:72px;bottom:auto;max-height:calc(100dvh - 218px)}
+ #runner{left:2%;transform:none}
+}
+@media(max-width:700px) and (min-height:621px){
+ #sceneActions,#player{bottom:154px}
+ body:has(#rideInfo:not([hidden])) #sceneActions{bottom:242px}
+}
+@media(max-height:620px){
+ #sceneActions,#player{bottom:150px}
+ body:not(.playing) #joystick{bottom:151px}
+}

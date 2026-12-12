@@ -171,3 +171,45 @@ body:has(#rideInfo:not([hidden])) #sceneActions{bottom:162px}
 #stats>.metric{min-width:62px}
 @media(max-width:700px){body.running footer{bottom:148px}#stats>.metric{min-width:38px}#paceStrip{left:13px;right:13px;gap:6px}#velocity{min-width:66px;font-size:13px}}
 @media(max-width:360px){#stats .step{padding:0}#stats{padding-inline:6px}#stats #lapCount{display:none}#estimate{font-size:11px}}
+body.playing :is(header,aside,footer,nav,#controls,#sceneActions,#msg){display:none!important}
+#kickoff{position:absolute;inset:0;z-index:4;pointer-events:none;color:white;user-select:none;touch-action:none;font-variant-numeric:tabular-nums}
+#kickoff button,#matchOverlay{pointer-events:auto;touch-action:none}
+#matchTop{display:flex;position:absolute;inset:18px 3% auto;align-items:center;justify-content:space-between;z-index:1}
+#watch,#matchPause,#scoreBoard,#playHint,#keyGuide,#matchOverlay>div{color:white;background:#102e28f5;box-shadow:0 4px 16px #13281c33}
+#scoreBoard,#playHint,#keyGuide{left:50%;transform:translateX(-50%);position:absolute;white-space:nowrap;border-radius:30px}
+#scoreBoard{display:flex;gap:13px;padding:7px 18px;align-items:center;font-weight:700;font-size:14px}
+#scoreBoard span:before{content:'';display:inline-block;border-radius:50%;background:#ff705a;width:10px;height:10px;margin-right:6px}
+#scoreBoard span:last-child:before{background:#70b3ff}
+#scoreBoard b{font-size:24px}
+#matchTime{background:#ffffff1c;padding:6px 12px;border-radius:24px;color:#e1f6bb;font-size:17px}
+#playHint,#keyGuide{top:83px;padding:9px 16px;font-weight:650;font-size:13px}
+#keyGuide{top:auto;bottom:29px}
+#keyGuide kbd{display:inline-block;background:#ffffff25;border-radius:7px;padding:4px 7px;font:600 13px system-ui}
+body.playing #joystick{bottom:5%;left:4%;z-index:5}
+#commands{position:absolute;bottom:5%;right:4%;display:flex;gap:12px;align-items:center}
+#commands button{border-radius:50%;width:74px;height:74px;font-size:15px;font-weight:800;background:#fffdf3;color:#153d35;box-shadow:0 3px 0 #0003,0 5px 23px #1236}
+#commands #strike{background:#d9fb92;width:87px;height:87px;font-size:21px}
+#commands button:active{transform:scale(.94)}
+#matchOverlay{position:absolute;inset:0;display:grid;place-items:center;background:#102c285c}
+#matchOverlay>div{border-radius:26px;padding:24px;text-align:center;min-width:245px}
+#gameTitle{font-size:19px}
+#gameResult{display:block;font-size:40px;margin:9px 0 16px}
+#again{background:#dbf59d;color:#123428;width:100%}
+@media(max-width:950px),(pointer:coarse){#keyGuide{display:none}}
+@media(max-width:620px),(max-height:540px){
+ #scoreBoard{gap:7px;padding:6px 10px;font-size:11px}
+ #scoreBoard b{font-size:17px}
+ #matchTime{font-size:13px;padding:4px 6px}
+ #matchTop{top:max(9px,env(safe-area-inset-top))}
+ #matchTop button{font-size:11px;padding:0 8px;height:34px}
+ #playHint{top:60px;font-size:12px}
+ #commands{gap:8px}
+ #commands button{width:60px;height:60px;font-size:13px}
+ #commands #strike{width:70px;height:70px;font-size:17px}
+}
+@media(max-width:395px){#matchTop #watch{font-size:0;width:34px;gap:0}#watch:before{content:'✕';font-size:15px}}
+@media(max-height:540px){#playHint{top:auto;bottom:7px;padding:5px 9px;font-size:10px}}
+#stepsAudio{width:100%;font-size:12px;color:var(--pine);height:32px;margin:4px 0 8px;background:#e6ede3}
+#stepsAudio:before{content:"발소리 · 호흡 / "}
+#stepsAudio[aria-pressed=true]{background:#d2efac}
+body.playing:has(#matchOverlay:not([hidden])) #joystick{display:none}

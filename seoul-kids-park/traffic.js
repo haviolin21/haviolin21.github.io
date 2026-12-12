@@ -28,7 +28,7 @@ export function createTraffic(scene,road,parked){
   m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage)
   scene.add(m);return m
  }
- const bodies=batch(new T.MeshLambertMaterial(),64*14),lamps=batch(new T.MeshBasicMaterial(),64*4)
+ const bodies=batch(new T.MeshLambertMaterial(),64*28),lamps=batch(new T.MeshBasicMaterial(),64*8)
  bodies.castShadow=bodies.receiveShadow=true
  const palette=[0xebeae3,0x3e454d,0xc4c9c7,0xeeeeed,0x344359,0x777d82,0x252f39,0xe3e0da,0x9f403a,0xbcc1ba]
  const model=new T.Object3D(),part=new T.Object3D(),transform=new T.Matrix4(),color=new T.Color()
@@ -45,8 +45,21 @@ export function createTraffic(scene,road,parked){
   box(bodies,bus?0xeeeadd:body,0,top, bus?0:-.07,w-.105,.077,bus?3.22:suv?1.18:.95)
   if(taxi)box(bodies,0xffefba,0,top+.07,.12,.36,.084,.14)
   if(bus){
+   const open=Math.min(1,(slot.dwell||0)*2.6,Math.max(0,5-(slot.dwell||0))*2.6)
+   for(const z of [-.62,.95]){
+    box(bodies,0x192d36,-.475,.63,z,.045,1.06,.536)
+    box(bodies,0xfada8e,-.52,.145,z,.14,.05,.5)
+    for(const j of [-1,1]){
+     const panel=z+j*(.126+.244*open)
+     box(bodies,body,-.509,.612,panel,.039,.992,.239)
+     box(bodies,0x162c37,-.535,.771,panel,.028,.569,.187)
+    }
+   }
    box(bodies,0xa5abad,0,top+.067,-.4,.59,.11,.91)
    for(let i=-1;i<=1;i++)box(bodies,body,0,.92,i*.84,w-.04,.51,.045)
+  }
+  if(slot.blink&&phase%.82<.41){
+   for(let end of [-1,1])box(lamps,0xffa31c,slot.blink*(w*.5-.05),.451,end*(half+.031),.116,.14,.14)
   }
   for(let j of [-1,1]){
    box(bodies,0x252a30,0,.145,j*half*.64,w+.035,.29,.32)
@@ -110,7 +123,9 @@ export function createTraffic(scene,road,parked){
      slot.active=target
     }
     if(!slot.active)continue
-    let advance=step
+    slot.blink=0
+    const acceleration=slot.bus?1.3:slot.taxi?3.45:slot.suv?2.4:2.97
+    let advance=inner?Math.min(step,((slot.speed??speed)+acceleration*dt)*dt/length):step
     if(inner){
      const stop=wrap((.894-slot.u)*dir)*length
      const gap=2.27+(slot.bus?1.67:slot.suv?1.03:.94)
@@ -120,6 +135,7 @@ export function createTraffic(scene,road,parked){
      }
      if(slot.bus&&dir<0){
       const distance=Math.abs(slot.u-.918)<.00001?0:wrap(slot.u-.918)*length
+      slot.blink=distance<7&&!slot.served?-1:distance>length-4&&slot.served?1:0
       if(distance>6&&distance<length-6)slot.served=false
       if(!slot.served&&distance<=advance*length+.00001&&minutes>=300&&minutes<1390){
        advance=distance/length;slot.dwell=(slot.dwell||0)+dt
@@ -133,7 +149,11 @@ export function createTraffic(scene,road,parked){
       advance=Math.min(advance,Math.max(0,ahead-(other.bus?1.7:1.05)-(slot.bus?1.7:1.05)-.53)/length)
      }
     }
-    if(dt>0)slot.brake=advance<step*.65
+    if(dt>0){
+     const next=advance*length/dt
+     slot.brake=next<.1||next<(slot.speed??next)-.03
+     slot.speed=next
+    }
     slot.next=wrap(slot.u+dir*advance)
    }
    for(const slot of lane.slots){

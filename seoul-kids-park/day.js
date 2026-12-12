@@ -158,9 +158,9 @@ export function streetLife({scene,world,road,metresPerUnit,group,B,D,S,beam,V,pa
    gait(o,u>0&&u<1?t+i:0)
   })
   riders.forEach((o,i)=>{
-   const board=i<4,u=T.MathUtils.clamp((dwell-(board?2.25:0)-i*.086)/1.79,0,1)
-   o.p.visible=minutes>305&&minutes<1390&&(board?u<1&&i<(busy?4:3):dwell>0&&u<1)
-   o.p.position.set(board?-49.16-u*.91:-50.06+u*2.35,.14,board?9.05+i*.39*(1-u):10.61+(i-4)*.46)
+   const board=i<4,u=T.MathUtils.clamp((dwell-(board?2.24:.43)-(i%4)*.13)/1.63,0,1)
+   o.p.visible=minutes>305&&minutes<1390&&(board?u<1&&i<(busy?4:3):dwell>.42&&u<1)
+   o.p.position.set(board?-49.16-u*.91:-50.06+u*2.35,.14,board?9.12+i*.39*(1-u):10.61+(i-4)*.46)
    o.p.rotation.y=board?-PI/2:PI/2;gait(o,u>0&&u<1?t:0)
   })
   return damp

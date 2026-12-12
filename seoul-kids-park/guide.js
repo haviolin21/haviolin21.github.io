@@ -27,7 +27,7 @@ const scenes=[
 <path fill="#a2c65a" d="M18 9 29 6A13 10 0 1 0 28 13ZM69 51l15-5a16 11 0 1 0 0 9Z"/>
 <path fill="#f9b7ca" d="M68 49q-8-1-9-8l6 2 3-7 3 7 7-3q-2 8-10 9"/>`
 ]
-export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,clockToZoo,photo,lap,env}){
+export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,join,clockToZoo,photo,lap,env}){
  const panel=$('#panel')
  panel.setAttribute('aria-label','공원 즐길 거리')
  panel.innerHTML='<div class="guideTop"><h2>어디부터 가볼까요?</h2><button aria-label="즐길 거리 닫기" class="dismiss">×</button></div><div id="picks"></div><button id="moreFun" aria-expanded="false" aria-controls="allFun">즐길 거리 더 보기</button><div id="allFun" hidden></div>'
@@ -69,7 +69,7 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
  item('아이의 시선','낮은 눈높이로 걷기',modeFn(1))
  item('공원 산책','하늘에서 길 따라가기',modeFn(0))
  item('러닝','페이스를 정하고 달리기',openPace)
- item('축구장','5대5 미니 축구 보기',()=>visit(17))
+ item('축구장','5대5 관람하고 직접 뛰기',()=>visit(17))
  item('정문','정문에서 산책 시작',()=>visit(1))
  heading(all,'동물과 연못')
  item('동물 관찰','동물을 골라 따라가기',modeFn(8))
@@ -99,7 +99,7 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
   function note(text){const s=document.createElement('span');s.textContent=text;actions.append(s)}
   if(kind==='wet')note('비나 눈이 그치면 경기를 시작해요')
   if(kind==='dark'){note('해가 지면 경기를 쉬어요');add('오전 10시로 이동',clockToZoo)}
-  if(kind==='game')note('미니 축구 · 빨강 팀 vs 파랑 팀')
+  if(kind==='game'){note('5대5 미니 축구 · 60초');add('직접 뛰기 →',join)}
   if(kind==='gate'){note('정문에서 출발해 보세요');add('눈높이 산책',modeFn(11));add('자유 산책',modeFn(5))}
   if(kind==='rides')add('놀이기구 고르기',()=>{
    if(panel.hidden)$('#tour').click()

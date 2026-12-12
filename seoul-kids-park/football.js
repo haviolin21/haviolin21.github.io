@@ -1,6 +1,7 @@
+import {controls} from './kickoff.js'
 // Local pitch coordinates: the goals face along X. The two halves of
 // the passing drill mirror each other, ending with a goalkeeper save.
-export function football({group,B,S,D,scene,world}){
+export function football({group,B,S,D,scene,world,ring,C,leave}){
  const field=group(33,.195,16,world),players=group(33,.195,16,scene)
  const white=0xfffdf0,navy=0x172747
  for(const dir of [-1,1]){
@@ -51,7 +52,8 @@ export function football({group,B,S,D,scene,world}){
  const {sin,cos,PI,atan2}=Math
  const route=[0,1,3,2,4,5,6,8,7,9],duration=2.3
  let time=0
- return (dt,day,weather)=>{
+ const play=controls({squad,players,ball,shadow,ring,C,leave})
+ const watch=(dt,day,weather)=>{
   players.visible=day&&weather!==2&&weather!==3
   if(!players.visible)return
   time+=dt
@@ -90,4 +92,5 @@ export function football({group,B,S,D,scene,world}){
    p.rotation.y+=atan2(sin(diff),cos(diff))*(1-Math.exp(-dt*10))
   })
  }
+ return {...play,watch}
 }

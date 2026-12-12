@@ -1,7 +1,8 @@
-import {football} from './football.js'
-import {guide} from './guide.js?v=match1'
-import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=street2'
-import {createTraffic} from './traffic.js?v=street2'
+import {outdoors,runSound} from './outdoors.js'
+import {football} from './football.js?v=play1'
+import {guide} from './guide.js?v=play1'
+import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=play1'
+import {createTraffic} from './traffic.js?v=play1'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
 import {soundscape} from './soundscape.js'
 import {waterside} from './life.js'
@@ -390,7 +391,7 @@ const pond=createPond({scene,world,cam,cpu:r.cpu}),lotuses=pond.pads
 for(let i=0;i<288;i++)rand()
 for(let i=0;i<37;i++){B(0x83644a,-27+i*.3,.39,13.8,.28,.14,1.24)
 if(i%3===0)for(let j of [-1,1])D(wood,-27+i*.3,.49,13.8+j*.61,.077,.96)}
-const match=football({group,B,S,D,scene,world})
+const match=football({group,B,S,D,scene,world,ring,C,leave:()=>visit(17)})
 B(0x95745d,33,.078,16,12,.13,8)
 B(0x608e61,33,.165,16,10,.06,6)
 for(let j of [-1,1]){B(white,33,.207,16+2.7*j,9.5,.025,.054);B(white,33+4.75*j,.2,16,.06,.025,5.45)}
@@ -524,7 +525,12 @@ function zooSchedule(){
   door.scale.y=open?1-T.MathUtils.smoothstep(left,0,.27):1
   door.visible=door.scale.y>.001
   p.visible=open&&home<.999
-  if(!p.visible||home<=0)continue
+  if(observed?.p===p&&type<3&&open){
+ const action=sin(t*.23+type*2)>.73&&minutes<1017?['물가에 코를 내려 물을 마셔요','건초를 먹고 있어요','낮잠을 자며 쉬고 있어요'][type]:animalText[type]
+ const desc=animalNames[type]+' · '+action
+ if(msg.textContent!==desc)msg.textContent=desc
+}
+if(!p.visible||home<=0)continue
   p.position.x+=(x-p.position.x)*home
   p.position.z+=(back-depth*.78-p.position.z)*home
   if(type===3)p.position.y+=(.77-p.position.y)*Math.min(1,home*2)
@@ -548,7 +554,7 @@ p.scale.y=p.scale.x*(1-.29*rest)
 legs.forEach((l,i)=>l.rotation.x=(.22*sin(t*3+(i%3?0:pi)))*(1-rest)+rest*(i%2?1.16:-1.16))
 tail.rotation.x=.28*sin(t*3)
 if(type===1)neck.rotation.x=.95*T.MathUtils.smoothstep(sin(t*.74),-.7,.34)
-if(type===0){let f=T.MathUtils.smoothstep(sin(t*.84),.1,.78);nose.rotation.x=-1.45*f
+if(type===0){let f=T.MathUtils.smoothstep(sin(t*.84),.1,.78)*(1-T.MathUtils.smoothstep(sin(t*.23),.26,.86));nose.rotation.x=-1.45*f
 ears.forEach((e,j)=>e.rotation.y=(j?1:-1)*(.32+.25*sin(3*t)))
 let end=nose.localToWorld(V(0,-1.52,.4))
 splash.forEach((q,k)=>{q.visible=f>.92;let u=(t*1.47+k/25)%1;q.position.copy(end).add(V(sin(p.rotation.y)*u*1.6+.09*cos(k),u*1.54-u*u*3,cos(p.rotation.y)*u*1.6+.06*sin(k)))})}
@@ -559,19 +565,22 @@ let x=-22+rand()*11,z=-21+rand()*3
 B(pick([white,red,yellow,blue]),x,.08,z,1.84,.09,1.2)
 S(pick([ink,red,blue]),x,.25,z,.35,.41,.38);S(0xf5b486,x,.55,z,.21,.21,.21)
 C(pick([red,yellow,blue]),x+1,1.42,z,1.79,.47);D(white,x+1,.7,z,.04,1.4)}
-const lamps=[]
+const lamps=[],readers=[]
 for(let i=0;i<76;i++){
 let c=i<46?loop:walk,u=i<46?i/46:(i-46)/30,p=group(0,0,0);orient(p,c,u);p.translateX(i<46?1.25:1.66);p.scale.setScalar(.54);if(Math.abs(p.position.x+22)<2&&p.position.z>24)p.visible=false
 if(habitats.some(([x,z,w,h])=>((p.position.x-x)/w)**2+((p.position.z-z)/h)**2<.29))p.visible=false
 if(p.visible)lamps.push(p.position.clone().add(V(0,1.415,0)))
 D(ink,0,1.22,0,.12,2.44,p);S(glow,0,2.62,0,.55,.66,.55,p)
 if(i%6===0&&Math.abs(p.position.x+22)>3){
+const sitter=group(0,0,0,scene)
+sitter.position.copy(p.position);sitter.rotation.copy(p.rotation);sitter.scale.copy(p.scale)
+readers.push(sitter)
 let coat=[blue,0x95825b,0xa15545,0x4f695e][i/6%4]
-S(coat,.02,1.02,1.62,.5,.76,.55,p);S(0xe4b58b,-.04,1.54,1.62,.38,.44,.41,p);S(0x503931,.015,1.68,1.62,.43,.29,.45,p)
+S(coat,.02,1.02,1.62,.5,.76,.55,sitter);S(0xe4b58b,-.04,1.54,1.62,.38,.44,.41,sitter);S(0x503931,.015,1.68,1.62,.43,.29,.45,sitter)
 for(let z of [1.47,1.77]){
- B(ink,-.26,.73,z,.6,.18,.18,p);B(ink,-.5,.44,z,.17,.61,.18,p);B(0x514944,-.56,.14,z,.32,.14,.19,p)
- beam(coat,V(0,1.26,z),V(-.29,.89,z),.14,p);S(0xe4b58b,-.34,.89,z,.14,.15,.144,p)}
-B(0xffebc9,-.42,.96,1.62,.26,.038,.42,p).rotation.z=-.45}
+ B(ink,-.26,.73,z,.6,.18,.18,sitter);B(ink,-.5,.44,z,.17,.61,.18,sitter);B(0x514944,-.56,.14,z,.32,.14,.19,sitter)
+ beam(coat,V(0,1.26,z),V(-.29,.89,z),.14,sitter);S(0xe4b58b,-.34,.89,z,.14,.15,.144,sitter)}
+B(0xffebc9,-.42,.96,1.62,.26,.038,.42,sitter).rotation.z=-.45}
 if(i%3===0&&Math.abs(p.position.x+22)>3){for(let j of [1,2.2])B(ink,0,.24,j,.58,.49,.12,p);B(wood,0,.6,1.6,.82,.22,2,p);B(wood,.39,.9,1.6,.15,.8,2,p)}}
 const shore=waterside({scene,cam,pond,forest,leaves,lamps,group,S,D,B,beam,V,glow})
 let umbrellas=[],queues=[]
@@ -581,6 +590,14 @@ D(pick([blue,red,ink,white]),0,.3,0,.23,.53,q);S(0x795e47,0,.68,0,.24,.25,.26,q)
 for(let k=0;k<3;k++){let p=group(-28+k*.73,.09,-1.1);p.rotation.y=2.5
 D(k===0?ink:blue,0,.29,0,.2,.53,p);S(0x754633,0,.63,0,.2,.23,.21,p)
 if(k===0){B(ink,0,.58,.16,.22,.12,.12,p);for(let a of [-1,1])beam(0xd8a574,V(a*.1,.46,0),V(a*.1,.6,.18),.06,p)}}
+// Paved approaches near the entrance and the east junction.
+for(const [a,b] of [[0,.082],[.37,.48],[.93,1]]){
+ const n=Math.ceil((b-a)*loop.getLength()/.45)
+ for(let j=0;j<n;j++){
+  const tile=B(j%2?0xc3b9a8:0xcac1af,0,0,0,1.51,.016,(b-a)*loop.getLength()/n-.014)
+  orient(tile,loop,a+(j+.5)*(b-a)/n);tile.position.y+=.009
+ }
+}
 const traffic=createTraffic(scene,road,parked)
 // At the model's human scale, a .58-unit eye height is about 1.54 m.
 const runLength=500,metresPerUnit=runLength/loop.getLength()
@@ -621,6 +638,7 @@ for(let k of [-1,1]){
  B(ink,0,-.29,0,.18,.57,.21,hip);B(0xeee8d5,0,-.59,.045,.19,.112,.31,hip)}
 if(i%11===0){D(white,.41,2,0,.035,2,p);S(red,.41,3,0,.78,1,.76,p)}
 people[i]={p,legs,c:i>=84?walk:i%2?loop:walk,start:i>=90?.26+Math.floor((i-90)/2)*.005:rand(),rate:i>=90?.003:i%5?.003:.007,side:i>=90?(i%2?.29:-.29):rand()*.86-.43}}
+const moments=outdoors({group,B,S,D,scene,loop,walk,orient,wood,ink,white,beasts})
 const roofMats=new Map()
 for(let i=84;i<90;i+=2){
  let a=people[i],b=people[i+1];a.start=b.start=.17+(i-84)*.133;a.rate=b.rate=.003
@@ -669,7 +687,7 @@ mat(0x636767).color.set(weather===2?0x384557:frost?0xc7d3d6:0x636767)
 mat(path).color.set(weather===2?0x847f78:frost?0xd5d9db:0xc8bbaa)
 
 }
-let weather=0,lap=false,audioCtx,volume,spatial,ambience,birdTimer=0,skyColor='#d4dee3'
+let footfalls,weather=0,lap=false,audioCtx,volume,spatial,ambience,birdTimer=0,skyColor='#d4dee3'
 const climates=['맑음','흐림','비','눈','안개'],wet=$('#air'),paint=wet.getContext('2d')
 let weatherBtns=buttons('#climates',climates.join(' '),i=>{weather=i;mark(weatherBtns,i);$('#climate').textContent=climates[i];document.body.dataset.weather=i;seasons[season].click();lighting()})
 mark(weatherBtns,0)
@@ -678,17 +696,21 @@ $('#climate').onclick=()=>popup('#env')
 $('#lap').onclick=()=>{lap=!lap;$('#lap').classList.toggle('active',lap);$('#lap').textContent=lap?'타임랩스 종료':'하루 타임랩스';if(lap&&paused)$('#pause').click()}
 $('#sound').onclick=async()=>{
 if(!audioCtx){
-audioCtx=new AudioContext();volume=audioCtx.createGain();volume.gain.value=0;volume.connect(audioCtx.destination)
+audioCtx=new AudioContext();volume=audioCtx.createGain();volume.gain.value=0;volume.connect(audioCtx.destination);footfalls=runSound(audioCtx,volume)
 let buf=audioCtx.createBuffer(1,audioCtx.sampleRate*3,audioCtx.sampleRate),a=buf.getChannelData(0)
 for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
 let n=audioCtx.createBufferSource();n.buffer=buf;n.loop=true;ambience=audioCtx.createBiquadFilter();ambience.type='lowpass';n.connect(ambience);ambience.connect(volume);spatial=soundscape(audioCtx,n,song,volume);n.start()}
-await audioCtx.resume();let on=$('#sound').classList.toggle('active');$('#sound').textContent=on?'환경음 켜짐':'환경음 꺼짐';spatial.enable(on);$('#sound').setAttribute('aria-pressed',on);volume.gain.setTargetAtTime(on?.081:0,audioCtx.currentTime,.2)}
+await audioCtx.resume();let on=$('#sound').classList.toggle('active');$('#sound').textContent=on?'환경음 켜짐':'환경음 꺼짐';spatial.enable(on);$('#stepsAudio').textContent=on?'환경음 켜짐':'환경음 꺼짐';$('#stepsAudio').setAttribute('aria-pressed',on);$('#sound').setAttribute('aria-pressed',on);volume.gain.setTargetAtTime(on?.081:0,audioCtx.currentTime,.2)}
 let specks=Array.from({length:800},()=>[rand(),rand(),rand()])
 function climateFrame(){
 if(audioCtx){let now=audioCtx.currentTime
 const listener=mode===0?walk.getPointAt(Math.min(.999,elapsed/70)):orbit.enabled?orbit.target:cam.position
 spatial.update(listener,V(1,0,0).applyQuaternion(cam.quaternion),t,player.hidden&&showMusic,paused,song.muted?0:+gain.value/100,weather)
 ambience.frequency.setTargetAtTime(weather===2?4200:!player.hidden?2200:460+160*sin(t*.78),now,.12)
+if(mode===3&&!paused&&!tabHidden&&$('#sound').classList.contains('active')){
+ const u=runMeters/runLength%1
+ footfalls(steps,secondsPerKm,u<.082||u>.93||u>.37&&u<.48)
+}
 if(now>birdTimer&&day&&weather!==2&&$('#sound').classList.contains('active')){
 birdTimer=now+(listener.distanceTo(V(-22,0,11))<7?1.8:3)+rand()*4
 for(let i=0;i<3;i++){let osc=audioCtx.createOscillator(),g=audioCtx.createGain(),a=now+.15*i
@@ -822,7 +844,19 @@ move={from:cam.position.clone(),old:orbit.target.clone(),eye,dest,start:performa
 let walking=V(-46,.73,2),heading=1.82,pitch=0,stick=[0,0],keys=new Set(),drag=null,observing=0,observed=null,photo=false
 const tours=['공원 산책','아이의 시선','롤러코스터','러닝 모드','동물 찾기','자유 산책','바이킹','회전목마','동물 관찰','회전그네','연못 나무다리','눈높이 산책']
 const pad=$('#joystick')
+function join(){
+ if(mode!==-1||view!==17||!day||weather===2||weather===3||photo)return
+ quit();move=null;mode=12;orbit.enabled=false;view=17
+ match.start();pad.hidden=false
+ matchCamera()
+}
+function matchCamera(){
+ const distance=Math.max(innerHeight<520?21:20.5,33/cam.aspect)
+ cam.position.set(33,.2+distance*sin(1.05),16+distance*cos(1.05))
+ orbit.target.set(33,.2,16);cam.lookAt(orbit.target)
+}
 function quit(){
+ if(mode===12)match.stop()
 delete $('#msg').dataset.rest;concert(false);$('#pondHint').hidden=true;document.body.classList.remove('running')
 
 document.body.classList.toggle('closeup',view!==0&&view!==7)
@@ -839,10 +873,10 @@ for(let [title,items] of [
  for(let [i,name] of items){let b=document.createElement('button');b.textContent=name;b.onclick=()=>visit(i);$('#places').append(b)}
 }
 $('#explore').onclick=()=>popup('#places')
-function size(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);wet.width=innerWidth;wet.height=innerHeight;if(mode<0&&!photo)go(view,true)}
+function size(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);wet.width=innerWidth;wet.height=innerHeight;if(mode===12)matchCamera();else if(mode<0&&!photo)go(view,true)}
 size();window.onresize=size
 orbit.addEventListener('start',()=>{move=null;if(mode===8)observed=null})
-function zoom(k){if(mode===5||!orbit.enabled){cam.fov=T.MathUtils.clamp(cam.fov*k,28,86);cam.updateProjectionMatrix();return}move=null;cam.position.sub(orbit.target).multiplyScalar(k).add(orbit.target)}
+function zoom(k){if(mode===12)return;if(mode===5||!orbit.enabled){cam.fov=T.MathUtils.clamp(cam.fov*k,28,86);cam.updateProjectionMatrix();return}move=null;cam.position.sub(orbit.target).multiplyScalar(k).add(orbit.target)}
 $('#plus').onclick=()=>zoom(.77);$('#minus').onclick=()=>zoom(1.3)
 $('#north').onclick=()=>{quit();let a=cam.position.clone().sub(orbit.target);a.set(0,a.y,Math.hypot(a.x,a.z));move={from:cam.position.clone(),old:orbit.target.clone(),eye:orbit.target.clone().add(a),dest:orbit.target.clone(),start:performance.now()}}
 quit();$('#tour').onclick=()=>{if(mode>=0){if(mode===10){quit();go(11);return}if(mode===3&&paused)$('#pause').click();quit();go(0)}else popup('#panel')}
@@ -861,7 +895,7 @@ if(i===3){lastCrowdTime=runMeters=runSeconds=steps=0;runStamp=performance.now();
 
 if(paused)$('#pause').click()}
 const rideButtons=new Map()
-const hints=guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,
+const hints=guide({$,join,enter,visit,observe,zooOpen,animalNames,tours,rideButtons,rides,openPace,
  clockToZoo:()=>{minutes=600;lighting();fauna();zooSchedule()},
  photo:()=>$('#save').click(),lap:()=>{visit(0);if(!lap)$('#lap').click();popup('#env')},env:()=>popup('#env')})
 $('#tour').setAttribute('aria-controls','panel')
@@ -891,6 +925,7 @@ $('#courseLength').textContent='한 바퀴 500m · 모형 기준'
 $('#runOpen').innerHTML='<svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="M5 10l4-3 5 1-4 6 5 3-2 5M13 9l4 4 4-1M10 14l-4 5H2"/></svg>러닝'
 function openPace(){if(mode>=0){quit();go(0)}popup('#runner')}
 $('#runOpen').onclick=openPace;$('#cancelRun').onclick=()=>$('#runner').hidden=true
+$('#stepsAudio').onclick=()=>$('#sound').click()
 $('#startRun').onclick=()=>enter(3)
 let presets=buttons('#presets','4:30 5:00 5:30 6:00',i=>setPace(270+i*30))
 function setPace(n){
@@ -930,11 +965,11 @@ r.domElement.onpointerup=e=>{
 drag=null
 if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return
 if(photo){if(document.body.classList.contains('clean'))document.body.classList.remove('clean');return}
-if(mode===-1&&[0,7].includes(view)){
+if(mode===-1&&[0,7,17].includes(view)){
  const ray=new T.Raycaster()
  ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam)
  const hit=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-.2),V())
- if(hit&&Math.abs(hit.x-33)<6&&Math.abs(hit.z-16)<4){visit(17);return}
+ if(hit&&Math.abs(hit.x-33)<6&&Math.abs(hit.z-16)<4){if(view===17)join();else visit(17);return}
 }
 if(mode===10){pond.touch(e,true);return}
 if(mode===-1&&[0,7,11].includes(view)&&pond.touch(e,view===11)){
@@ -959,13 +994,20 @@ function joystick(e){let b=pad.getBoundingClientRect(),x=(e.clientX-b.x-b.width/
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);joystick(e)}
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))joystick(e)}
 pad.onlostpointercapture=()=>{stick=[0,0];pad.firstElementChild.style.transform='none'}
-window.onkeydown=e=>{if(e.code==='Escape'){if(photo)exitPhoto();else if(!$('#panel').hidden)$('#panel').hidden=true;else{quit();go(view)}}if(mode===5)keys.add(e.code)}
+window.onkeydown=e=>{if(e.code==='Escape'){if(photo)exitPhoto();else if(!$('#panel').hidden)$('#panel').hidden=true;else{quit();go(view)}}if(mode===5||mode===12)keys.add(e.code);if(mode===12)match.key(e)}
 window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear()
 function walkable(x,z){
 if(outsidePark(x,z)||Math.abs(x)>49||Math.abs(z)>32)return false
 if(paths.slice(1).some(([points,w])=>points.some(p=>(x-p.x)**2+(z-p.z)**2<(w*.51+.08)**2))&&!habitats.some(([a,b,w,h])=>((x-a)/(w*.51))**2+((z-b)/(h*.51))**2<1))return true
 return !areas.some(([a,b,w,h])=>((x-a)/(w*.9))**2+((z-b)/(h*.9))**2<1)}
 function follow(dt){
+if(mode===12){
+ const held=(a,b)=>Number(keys.has(a)||keys.has(b))
+ const x=stick[0]+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
+ const z=-stick[1]+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
+ const norm=Math.max(1,Math.hypot(x,z))
+ match.draw(x/norm,z/norm);return
+}
 if(mode===10||mode===11){
  let a=heading
  if(mode===11){
@@ -1073,7 +1115,7 @@ function frame(now){
 if(mode===3)tickRun()
 const crowdSeconds=mode===3?runSeconds-lastCrowdTime:null
 lastCrowdTime=runSeconds
-let dt=Math.max(0,Math.min(.15,(now-prev)/1000))*(paused?0:mode===3?1:speed);prev=now;t+=dt;elapsed+=dt;minutes=(minutes+dt*(lap?12:.25))%1440
+let dt=Math.max(0,Math.min(.15,(now-prev)/1000))*(paused?0:mode===3?1:speed);prev=now;t+=dt;elapsed+=dt;if(mode!==12)minutes=(minutes+dt*(lap?12:.25))%1440
 if(Math.floor(minutes)!==last){last=Math.floor(minutes);lighting()}
 updateRides(dt)
 const waves=departures(minutes,hours.end)
@@ -1099,7 +1141,12 @@ if(scene.userData.wetKey!==moisture||scene.userData.surface!==weather+season*10)
 }
 cars.forEach((p,i)=>{p.visible=mode!==2;let u=(ride-i*.019+1)%1;p.position.copy(rail.getPointAt(u));p.lookAt(p.position.clone().add(rail.getTangentAt(u)))})
 updateShow();nightLights[0].visible=sprayGroup.visible&&nightLights[3].visible;choreography()
-flow();fauna();zooSchedule();match(dt,day,weather);hints(view,mode,observed,weather===2||weather===3?"wet":day?"game":"dark");pond.update(dt,season,weather)
+flow();fauna();moments(t,minutes,season,weather,dt)
+readers.forEach((o,i)=>{
+ o.visible=day&&weather!==2&&weather!==3&&minutes>410&&(i+Math.floor(minutes/45))%4!==0
+ o.children.at(-1).rotation.z=-.45+.093*sin(t*.91+i)
+})
+zooSchedule();if(mode!==12)match.watch(dt,day,weather);hints(view,mode,observed,weather===2||weather===3?"wet":day?"game":"dark");pond.update(dt,season,weather)
 wind.value=t*(weather===2?3:1.48)
 birds.forEach((b,i)=>{let a=t*.19+i*.076;b.visible=day&&weather!==2;b.position.set(26*sin(a)+i,8+sin(t+i)+i*.31,15*cos(a)+i);b.rotation.y=pi/2+a;b.children[1].rotation.z=sin(t*9+i)*.75;b.children[2].rotation.z=-b.children[1].rotation.z})
 people.forEach(({p,c,start,rate,legs,side},i)=>{const family=i>=84&&i<90,school=i>=90
@@ -1111,10 +1158,11 @@ const mps=family?1.24:school?1.1:jog?2.6+(i%3)*.4:1.1+(i%5)*.1
 const delta=crowdSeconds??dt
 const walker=people[i]
 walker.progress=((walker.progress??start)+delta*mps/(c.getLength()*metresPerUnit))%1
-orient(p,c,walker.progress)
+const sprint=family&&i%2===1?(1-cos(t*1.31+i))*.54:0
+orient(p,c,(walker.progress+sprint/c.getLength())%1)
 p.translateX(onCourse ? .3+side*.53 : side)
 if(!legs.length||!p.visible)return
-let stride=sin(walker.progress*c.getLength()*metresPerUnit*pi/(jog?1.07:.71)+i)*.45
+let stride=sin((walker.progress*c.getLength()+sprint)*metresPerUnit*pi/(jog?1.07:family&&i%2?.51:.71)+i)*.45
 legs[0].rotation.x=stride;legs[1].rotation.x=-stride
 p.position.y+=.024*Math.abs(stride)
 for(let {arm,j} of p.userData.arms)arm.rotation.x=-j*stride*.8
@@ -1132,5 +1180,5 @@ shore(t,season,weather,nightLights[3].visible,skyColor)
 r.render(scene,cam);climateFrame();requestAnimationFrame(frame)}
 if(location.hash==='#crosswalk'){quit();go(13,true)}
 if(location.hash==='#sprint'){setPace(180);enter(3)}
-if(location.hash==='#football'){quit();go(17,true)}
+if(['#football','#play'].includes(location.hash)){quit();go(17,true);if(location.hash==='#play')join()}
 frame(performance.now())

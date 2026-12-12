@@ -77,3 +77,12 @@ body.capturing #pondHint{display:none!important}
 #bridge{pointer-events:auto;padding:0 14px;height:34px;border-radius:20px;background:#fff9e8;color:#245044;font-size:13px;font-weight:650}
 #bridge:hover{background:#d8f1db}
 @media(max-width:480px){#pondHint{font-size:0;gap:6px;padding-left:6px}#pondHint span{border:0;padding:0 5px}}
+#rideInfo{position:absolute;z-index:1;left:50%;bottom:103px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;background:#113831ed;color:#fff;border-radius:24px;box-shadow:0 5px 20px #112c2a24;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#rideDay{font:inherit;background:#fffcef;color:#173e35;padding:8px 10px;border:none;border-radius:18px;cursor:pointer}
+#rideState:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#ffd296}
+#rideInfo[data-open=true] #rideState:before{background:#b1eeaf}
+#panel button.offRide{font-size:12px;color:#736458}
+body.capturing #rideInfo{display:none!important}
+@media(max-width:920px){#rideInfo{bottom:161px;gap:6px;font-size:12px}}
+@media(max-width:510px){#rideInfo{flex-direction:column;gap:4px;padding:6px 12px 10px;border-radius:18px}#rideDay{padding:5px 8px}}
+@media(max-height:620px){#rideInfo{bottom:77px;left:auto;right:5%;transform:none;font-size:11px}}

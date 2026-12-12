@@ -1,3 +1,4 @@
+import {schedule,rides,operates} from './hours.js'
 import {soundscape} from './soundscape.js'
 import {waterside} from './life.js'
 import {createPond} from './pond.js'
@@ -367,6 +368,7 @@ B(white,33,.209,16,.05,.02,5.42);ring(white,33,.217,16,1,.027)
 
 // rides
 D(0xc6b9a6,29,.06,-18,31,.1,world,16)
+const bulbs=new T.MeshBasicMaterial({color:0xffeda8})
 let rotor=group(31,6,-16,scene),swings=[]
 D(0xb3a57c,31,.24,-16,9,.4)
 D(0x794b40,31,3,-16,.71,6)
@@ -377,7 +379,7 @@ let arm=group(0,0,0,rotor);arm.rotation.y=j*tau/16
 let n=group(2.84,0,0,arm);swings.push(n)
 for(let k of [-1,1])D(ink,0,-1.8,k*.2,.034,3.6,n)
 B(j%2?red:blue,0,-3.65,0,.58,.12,.54,n);B(wood,0,-3.38,.28,.57,.6,.07,n)
-S(glow,2.92,.02,0,.22,.22,.22,arm)}
+S(bulbs,2.92,.02,0,.22,.22,.22,arm)}
 const rail=new T.CatmullRomCurve3([[15,3,-16],[18,7,-21],[24,10,-25],[29,4,-26],[37,3,-24],[42,6,-20],[39,4,-14],[31,4,-12],[24,3,-12.5],[18,3,-13]].map(a=>V(...a)),true)
 for(let k of [-1,1]){
 let pts=[]
@@ -544,7 +546,7 @@ if(i%3===0&&Math.abs(p.position.x+22)>3){for(let j of [1,2.2])B(ink,0,.24,j,.58,
 const shore=waterside({scene,cam,pond,forest,leaves,lamps,group,S,D,B,beam,V,glow})
 let umbrellas=[],queues=[]
 for(let j=0;j<12;j++){
-let q=group(25.6+.17*sin(j),.13,-15-j*.41)
+let q=group(25.6+.17*sin(j),.13,-15-j*.41,scene);queues.push(q)
 D(pick([blue,red,ink,white]),0,.3,0,.23,.53,q);S(0x795e47,0,.68,0,.24,.25,.26,q)}
 for(let k=0;k<3;k++){let p=group(-28+k*.73,.09,-1.1);p.rotation.y=2.5
 D(k===0?ink:blue,0,.29,0,.2,.53,p);S(0x754633,0,.63,0,.2,.23,.21,p)
@@ -761,6 +763,7 @@ $('#north').onclick=()=>{quit();let a=cam.position.clone().sub(orbit.target);a.s
 quit();$('#tour').onclick=()=>{if(mode>=0){if(mode===10){quit();go(11);return}if(mode===3&&paused)$('#pause').click();quit();go(0)}else popup('#panel')}
 let runSeconds=0,runMeters=0,runLength=Math.round(loop.getLength()*8)
 function enter(i){
+if(rides.includes(i)&&!operates(hours,minutes,weather,i)){quit();go(4);return}
 quit();move=null;elapsed=0;mode=i;document.body.classList.add('closeup')
 cam.fov=[53,70,78,66,20,70,78,73,20,79,68,72][i];cam.updateProjectionMatrix()
 orbit.enabled=i===4||i===8
@@ -770,9 +773,10 @@ if(i===10){walking.set(-21.93,1.26,13.85);heading=Math.PI+.025;pitch=-.39;$('#ms
 if(i===11){heading=0;pitch=-.05;$('#msg').textContent='눈높이 산책 · 화면을 끌어 둘러보기'}
 if(i===5){walking.set(-46,.68,2);heading=1.82;pitch=0;pad.hidden=false;$('#msg').textContent='WASD 또는 조이스틱으로 이동 · 화면을 끌어 둘러보기'}
 if(i===3){runMeters=runSeconds=0;document.body.classList.add('running');$('#stats').hidden=false;$('#msg').hidden=true;showRun()}
-if([2,6,7,9].includes(i)&&!day){minutes=870;lighting()}
+
 if(paused)$('#pause').click()}
-for(let i of [0,11,10,5,1,3,8,4,2,6,7,9]){let b=document.createElement('button');b.textContent=tours[i];b.onclick=i===3?openPace:()=>enter(i);$('#panel').append(b)}
+const rideButtons=new Map()
+for(let i of [0,11,10,5,1,3,8,4,2,6,7,9]){let b=document.createElement('button');b.textContent=tours[i];if(rides.includes(i))rideButtons.set(i,b);b.onclick=i===3?openPace:()=>enter(i);$('#panel').append(b)}
 $('#bridge').onclick=()=>enter(10)
 function clock(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 const pace=$('#pace'),len=runLength/1000
@@ -891,10 +895,57 @@ cam.position.copy(anchor);cam.lookAt(target);r.render(scene,cam)
 c.globalAlpha=1;c.drawImage(wet,0,0,out.width,out.height)
 let a=document.createElement('a');a.href=out.toDataURL();a.download='서울어린이대공원.png';a.click()}
 let prev=performance.now(),last=-1
+const dayChoice=$('#rideDay'),rideInfo=$('#rideInfo'),rideState=$('#rideState')
+let calendarDay=-1,hours,lastRideStatus='',rideTime=0
+const hhmm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
+function setHours(){
+ calendarDay=Math.floor((Date.now()+32400000)/86400000)
+ const date=new Date(calendarDay*86400000).toISOString().slice(0,10)
+ hours=schedule(date,dayChoice.value)
+ dayChoice.options[0].textContent=hours.holiday?'오늘 · 주말/공휴일':'오늘 · 평일'
+ lastRideStatus=''
+}
+setHours()
+dayChoice.onchange=setHours
+function updateRides(dt){
+ if(calendarDay!==Math.floor((Date.now()+32400000)/86400000))setHours()
+ const open=operates(hours,minutes,weather,7),outdoor=operates(hours,minutes,weather,2)
+ if(rides.includes(mode)&&!operates(hours,minutes,weather,mode)){quit();go(4)}
+ const show=!photo&&((mode===-1&&view===4)||rides.includes(mode))
+ if(rideInfo.hidden===show)rideInfo.hidden=!show
+ const left=hours.end-minutes
+ const label=!open?(minutes<hours.start?'개장 전':'운영 종료'):!outdoor?'우천 · 목마와 그네만 운행':left<=5?'곧 마감':'운행 중'
+ if(label!==lastRideStatus){
+  lastRideStatus=label
+  rideState.textContent=label+'  '+hhmm(hours.start)+'–'+hhmm(hours.end)
+  rideInfo.dataset.open=String(open)
+  for(let [id,b] of rideButtons){
+   let reason=!open?label:!operates(hours,minutes,weather,id)?'우천 휴무':''
+   b.textContent=tours[id]+(reason?' · '+reason:'')
+   b.classList.toggle('offRide',!!reason)
+  }
+ }
+ nightLights[1].visible=nightLights[2].visible=open&&nightLights[0].visible
+ bulbs.color.set(open?0xffeda8:0x786957)
+ const power=open?T.MathUtils.smoothstep(left,0,1):0
+ if(open)rideTime+=dt*power
+ rotor.rotation.y=rideTime*1.05
+ swings.forEach(s=>s.rotation.z=power*(.44+.06*sin(rideTime)))
+ merry.rotation.y=rideTime*.56
+ horses.forEach((p,i)=>p.position.y=1.65+power*sin(rideTime*3+i)*.36)
+ ship.rotation.z=outdoor?power*sin(rideTime*1.4)*.94:0
+ queues.forEach((q,i)=>q.visible=open&&left>(i+1)*.25)
+ // Bring the train back to the low straight section for closing.
+ const station=.885
+ if(!outdoor)ride=station
+ else if(left<3)ride=(ride+((station-ride+1)%1)*Math.min(1,dt/(4*left)))%1
+ else ride=(ride+dt/18)%1
+ for(let p of cars)for(let passenger of p.children.slice(2))passenger.visible=outdoor
+}
 function frame(now){
 let dt=Math.max(0,Math.min(.15,(now-prev)/1000))*(paused?0:speed);prev=now;t+=dt;elapsed+=dt;minutes=(minutes+dt*(lap?12:.25))%1440
 if(Math.floor(minutes)!==last){last=Math.floor(minutes);lighting()}
-if(day||[2,6,7].includes(mode)){ride=(ride+dt/18)%1;rotor.rotation.y+=dt*1.05;swings.forEach(s=>s.rotation.z=.44+.06*sin(t));ship.rotation.z=sin(t*1.4)*.94;merry.rotation.y+=dt*.56;horses.forEach((p,i)=>p.position.y=1.65+sin(t*3+i)*.36)}
+updateRides(dt)
 cars.forEach((p,i)=>{p.visible=mode!==2;let u=(ride-i*.019+1)%1;p.position.copy(rail.getPointAt(u));p.lookAt(p.position.clone().add(rail.getTangentAt(u)))})
 choreography()
 flow();fauna();zooSchedule();pond.update(dt,season,weather)

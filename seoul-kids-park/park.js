@@ -393,7 +393,7 @@ const ship=group(37,6,-19,scene)
 for(let j of [-1,1]){beam(ink,V(34,0,-19+j*1.4),V(37,6,-19+j*1.4),.23);beam(ink,V(40,0,-19+j*1.4),V(37,6,-19+j*1.4),.23);beam(red,V(),V(j*2,-4,0),.16,ship)}
 S(wood,0,-4,0,6.7,1.72,2.3,ship);B(yellow,0,-3.66,0,6,.35,2.1,ship)
 // Zoo paddocks 
-let beasts=[]
+let beasts=[],dens=[]
 function animal(type,x,z,s){
 let p=group(x,0,z,scene),ele=type===0,lion=type===2,c=[0x83817e,0xece8da,0xc38b48][type],legs=[]
 let body=(...args)=>obj(sphere,...args,p)
@@ -429,12 +429,27 @@ function bodyPart(p,c,x,y,z,w,h,d){return obj(sphere,c,x,y,z,w,h,d,p)}
 let animalNames=['코끼리','얼룩말','사자','원숭이','물개','알파카'],animalText=['귀를 움직이고 코를 들어 물을 뿌려요','풀을 뜯다가 꼬리를 흔들어요','바위 옆에서 몸을 낮추고 쉬어요','밧줄을 붙잡고 나무 사이를 건너요','바위 사이로 잠수했다가 올라와요','무리와 함께 천천히 이동해요']
 habitats.forEach(([x,z,w,h],i)=>{
 D([0xb4a184,0x9caa68,0xad916e,0x809451,0x367e91,0x9aac69][i],x,.09,z,w,.14,world,h)
+const width=[2.45,2.1,2.24,1.54,2.2,3.48][i],high=[2.49,2.04,1.7,1.32,1.08,2.01][i]
+const back=z-h*[.34,.31,.37,.25,.285,.34][i],depth=[1.83,1.17,1.56,.72,.93,1.41][i]
+const den=group(x,.13,back),wall=0x97795b
+B(wall,0,high/2,-depth,width+.36,high,.16,den)
+B(0x635240,0,-.015,-depth/2,width+.38,.14,depth+.06,den)
+for(let side of [-1,1]){
+ B(wall,side*(width/2+.08),high/2,-depth/2,.16,high,depth,den)
+ B(0x624a37,side*(width/2+.08),high/2,0,.18,high,.21,den)}
+B(0x43594c,0,high+.06,-depth/2,width+.72,.18,depth+.46,den)
+B(0x634e3c,0,high-.1,0,width+.45,.19,.17,den)
+let door=group(x,.13,back+.02,scene)
+B(0x79634c,0,high/2,0,width,high,.11,door)
+for(let k=1;k<7;k++)B(0x604c39,width*(k/7-.5),high/2,.061,.026,high,.022,door)
+dens.push({door,back,depth})
 for(let j=0;j<28;j++){
 let a=j*tau/28,b=(j+1)*tau/28,f=a=>V(x+w*.5*cos(a),.76,z+h*.5*sin(a))
+if(sin(a)<0&&Math.abs(w*.5*cos((a+b)/2))<width/2+.18)continue
 D(wood,f(a).x,.46,f(a).z,.098,.92);beam(wood,f(a),f(b),.06)
 if(i!==4)beam(ink,f(a).add(V(0,-.29,0)),f(b).add(V(0,-.29,0)),.03)}
 if(i===0)D(water,x-1.21,.18,z-.31,2,.06,world,2.15)
-for(let j=0;j<8;j++)S(i===2?0x887660:0x78766b,x+(j-4)*w*.084,.28,z-h*.34,.57+rand(),.43+rand()*(i===2?1.75:.66),.89)
+for(let j=0;j<8;j++)S(i===2?0x887660:0x78766b,x+(j<4?-1:1)*(width*.5+.46+(j%4)*.18),.28,z-h*(.19+.055*(j%4)),.57+rand(),.43+rand()*(i===2?1.75:.66),.89)
 if(i===3){for(let d of [-1,1]){D(wood,x+d*1.81,1.57,z,.23,3.14);B(wood,x+d*1.81,2.3,z,1.1,.12,1)}
 for(let k=0;k<12;k++){let rope=u=>V(x-1.81+u*3.62,3.05-.4*sin(u*pi),z);beam(wood,rope(k/12),rope((k+1)/12),.054)}}
 if([1,5].includes(i))for(let k=0;k<40;k++)C(0x65743e,x+w*.39*cos(k),.24,z+h*.38*sin(k),.11,.24)
@@ -452,10 +467,46 @@ let p=group((i-1)*1.23,0,i%2*.45,herd),c=[0xe4d7bb,0xa9764c,0xfff1de][i]
 bodyPart(p,c,0,.61,0,.59,.58,1.05);D(c,0,1,.34,.27,.86,p);bodyPart(p,c,0,1.48,.44,.36,.36,.54)
 for(let d of [-1,1]){C(c,d*.107,1.71,.38,.14,.27,p);S(ink,d*.125,1.52,.6,.068,.06,.06,p);for(let k of [-1,1])D(c,d*.158,.27,k*.29,.086,.54,p)}}
 let splash=Array.from({length:25},()=>S(mist,0,0,0,.043,.055,.043,scene))
+const zooOpen=()=>minutes>=600&&minutes<1020
+function zooSchedule(){
+ const open=zooOpen(),inZoo=view===3&&(mode===-1||mode===4||mode===8),msg=$('#msg')
+ if(inZoo&&!open){
+  if(observed){observed=null;go(3)}
+  msg.hidden=false
+  if(!msg.dataset.rest){msg.dataset.rest='1';msg.textContent='동물들이 실내에서 쉬고 있어요 · 관람 10:00–17:00'}
+ }else if(msg.dataset.rest){
+  delete msg.dataset.rest
+  if(inZoo){
+   if(mode===4)hunt()
+   else if(mode===8)msg.textContent='관찰할 동물을 눌러 보세요'
+   else msg.hidden=true
+  }
+ }
+ if(!open)for(let q of splash)q.visible=false
+ for(let {p,type,x} of beasts){
+  const {door,back,depth}=dens[type]
+  // The clock also drives the doors when scrubbing, pausing or using time lapse.
+  const delay=[0,.31,.55,.21,.72,.42][type]
+  const left=1020-minutes
+  let home=open?1-T.MathUtils.smoothstep(left,.23,2.4-delay):1
+  door.scale.y=open?1-T.MathUtils.smoothstep(left,0,.27):1
+  door.visible=door.scale.y>.001
+  p.visible=open&&home<.999
+  if(!p.visible||home<=0)continue
+  p.position.x+=(x-p.position.x)*home
+  p.position.z+=(back-depth*.78-p.position.z)*home
+  if(type===3)p.position.y+=(.77-p.position.y)*Math.min(1,home*2)
+  if(type===4)p.position.y-=home*.28
+  const turn=Math.min(1,home*3)
+  p.rotation.y+=Math.atan2(sin(pi-p.rotation.y),cos(pi-p.rotation.y))*turn
+  if(type===0)for(let q of splash)q.visible=false
+ }
+}
 function fauna(){
+if(!zooOpen())return
 for(let {p,type,x,z,legs,nose,ears,tail,neck} of beasts){
 let a=t*.42+type
-if(type===3){p.position.set(x+1.44*sin(t*.92),2.28-.4*cos(1.23*sin(t*.92)),z);p.rotation.z=.41*sin(t*3);continue}
+if(type===3){p.rotation.y=0;p.position.set(x+1.44*sin(t*.92),2.28-.4*cos(1.23*sin(t*.92)),z);p.rotation.z=.41*sin(t*3);continue}
 if(type===4){p.position.set(x+2.9*sin(a),.12+.37*sin(3*a),z+cos(a));p.rotation.y=Math.atan2(2.9*cos(a),-sin(a));p.rotation.x=-.32*cos(3*a);continue}
 if(type===5){p.position.set(x+.55*sin(a),.17,z+.41*cos(a));p.rotation.y=.61*sin(a);p.children.forEach((o,j)=>o.position.y=.027*Math.abs(sin(t*4+j)));continue}
 let rest=type===2?T.MathUtils.smoothstep(sin(t*.4),-.55,.25):0
@@ -479,6 +530,7 @@ C(pick([red,yellow,blue]),x+1,1.42,z,1.79,.47);D(white,x+1,.7,z,.04,1.4)}
 const lamps=[]
 for(let i=0;i<76;i++){
 let c=i<46?loop:walk,u=i<46?i/46:(i-46)/30,p=group(0,0,0);orient(p,c,u);p.translateX(i<46?1.25:1.66);p.scale.setScalar(.54);if(Math.abs(p.position.x+22)<2&&p.position.z>24)p.visible=false
+if(habitats.some(([x,z,w,h])=>((p.position.x-x)/w)**2+((p.position.z-z)/h)**2<.29))p.visible=false
 if(p.visible)lamps.push(p.position.clone().add(V(0,1.415,0)))
 D(ink,0,1.22,0,.12,2.44,p);S(glow,0,2.62,0,.55,.66,.55,p)
 if(i%6===0&&Math.abs(p.position.x+22)>3){
@@ -691,7 +743,7 @@ let walking=V(-46,.73,2),heading=1.82,pitch=0,stick=[0,0],keys=new Set(),drag=nu
 const tours=['공원 산책','아이의 시선','롤러코스터','러닝 모드','동물 찾기','자유 산책','바이킹','회전목마','동물 관찰','회전그네','연못 나무다리','눈높이 산책']
 const pad=$('#joystick')
 function quit(){
-concert(false);$('#pondHint').hidden=true;document.body.classList.remove('running')
+delete $('#msg').dataset.rest;concert(false);$('#pondHint').hidden=true;document.body.classList.remove('running')
 
 document.body.classList.toggle('closeup',view!==0&&view!==7)
 cam.fov=20;cam.updateProjectionMatrix();mode=-1;orbit.enabled=true;observed=null
@@ -765,9 +817,9 @@ if(mode===10){pond.touch(e,true);return}
 if(mode===-1&&[0,7,11].includes(view)&&pond.touch(e,view===11)){
 if(view!==11){quit();go(11)}
 return}
-if(mode!==4&&mode!==8&&!(mode===-1&&view===3))return
+if(!zooOpen()||(mode!==4&&mode!==8&&!(mode===-1&&view===3)))return
 let best=-1,min=Infinity
-beasts.forEach(({p},i)=>{let v=p.position.clone().add(V(0,[1.02,.8,.85,0,.1,.68][i],0)).project(cam)
+beasts.forEach(({p},i)=>{if(!p.visible)return;let v=p.position.clone().add(V(0,[1.02,.8,.85,0,.1,.68][i],0)).project(cam)
 let d=Math.hypot((v.x+1)*innerWidth/2-e.clientX,(1-v.y)*innerHeight/2-e.clientY)
 if(v.z<1&&d<min&&d<Math.max(22,innerHeight/cam.position.distanceTo(p.position)*4)){min=d;best=i}})
 if(best<0)return
@@ -845,7 +897,7 @@ if(Math.floor(minutes)!==last){last=Math.floor(minutes);lighting()}
 if(day||[2,6,7].includes(mode)){ride=(ride+dt/18)%1;rotor.rotation.y+=dt*1.05;swings.forEach(s=>s.rotation.z=.44+.06*sin(t));ship.rotation.z=sin(t*1.4)*.94;merry.rotation.y+=dt*.56;horses.forEach((p,i)=>p.position.y=1.65+sin(t*3+i)*.36)}
 cars.forEach((p,i)=>{p.visible=mode!==2;let u=(ride-i*.019+1)%1;p.position.copy(rail.getPointAt(u));p.lookAt(p.position.clone().add(rail.getTangentAt(u)))})
 choreography()
-flow();fauna();pond.update(dt,season,weather)
+flow();fauna();zooSchedule();pond.update(dt,season,weather)
 wind.value=t*(weather===2?3:1.48)
 birds.forEach((b,i)=>{let a=t*.19+i*.076;b.visible=day&&weather!==2;b.position.set(26*sin(a)+i,8+sin(t+i)+i*.31,15*cos(a)+i);b.rotation.y=pi/2+a;b.children[1].rotation.z=sin(t*9+i)*.75;b.children[2].rotation.z=-b.children[1].rotation.z})
 people.forEach(({p,c,start,rate,legs,side},i)=>{p.visible=i<17||minutes>330&&minutes<1320&&((day||i%4===0)&&(weather!==2||i%3===0)&&(i<90||day&&weather!==2));orient(p,c,(start+t*rate)%1);p.translateX(side);if(!legs.length||!p.visible)return

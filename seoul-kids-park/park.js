@@ -1,6 +1,6 @@
 import {outdoors,runSound} from './outdoors.js'
 import {football} from './football.js?v=menu1'
-import {guide} from './guide.js?v=sky1'
+import {guide} from './guide.js?v=pick1'
 import {daylight,seasonDates,streetLife,departures,fountain} from './day.js?v=play1'
 import {createTraffic} from './traffic.js?v=play1'
 import {schedule,rides,operates,holidayDate} from './hours.js?v=day1'
@@ -922,7 +922,7 @@ orbit.addEventListener('start',()=>{move=null;if(mode===8)observed=null})
 function zoom(k){if(mode===12)return;if(mode===5||!orbit.enabled){cam.fov=T.MathUtils.clamp(cam.fov*k,28,86);cam.updateProjectionMatrix();return}move=null;cam.position.sub(orbit.target).multiplyScalar(k).add(orbit.target)}
 $('#plus').onclick=()=>zoom(.77);$('#minus').onclick=()=>zoom(1.3)
 $('#north').onclick=()=>{quit();let a=cam.position.clone().sub(orbit.target);a.set(0,a.y,Math.hypot(a.x,a.z));move={from:cam.position.clone(),old:orbit.target.clone(),eye:orbit.target.clone().add(a),dest:orbit.target.clone(),start:performance.now()}}
-quit();$('#tour').onclick=()=>{if(mode>=0){if(mode===10){quit();go(11);return}if(mode===3&&paused)$('#pause').click();quit();go(0)}else popup('#panel')}
+quit();$('#tour').onclick=()=>{if(mode>=0){if(rides.includes(mode)){visit(4);return}if(mode===10){quit();go(11);return}if(mode===3&&paused)$('#pause').click();quit();go(0)}else popup('#panel')}
 let runSeconds=0,runMeters=0,lastCrowdTime=0
 function enter(i){
 if(rides.includes(i)&&!operates(hours,minutes,weather,i)){quit();go(4);return}
@@ -1038,7 +1038,7 @@ function joystick(e){let b=pad.getBoundingClientRect(),x=(e.clientX-b.x-b.width/
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);joystick(e)}
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))joystick(e)}
 pad.onlostpointercapture=()=>{stick=[0,0];pad.firstElementChild.style.transform='none'}
-window.onkeydown=e=>{if(e.code==='Escape'){if(photo)exitPhoto();else if(!skyPanel.hidden)$('#skyClose').click();else if(!$('#panel').hidden)$('#panel').hidden=true;else if(!player.hidden)visit(0);else{quit();go(view)}}if(mode===5||mode===12)keys.add(e.code);if(mode===12)match.key(e)}
+window.onkeydown=e=>{if(e.code==='Escape'){if(photo)exitPhoto();else if(!skyPanel.hidden)$('#skyClose').click();else if(!$('#panel').hidden)$('#panel').hidden=true;else if(!player.hidden)visit(0);else if(rides.includes(mode))visit(4);else{quit();go(view)}}if(mode===5||mode===12)keys.add(e.code);if(mode===12)match.key(e)}
 window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear()
 function walkable(x,z){
 if(outsidePark(x,z)||Math.abs(x)>49||Math.abs(z)>32)return false
@@ -1109,6 +1109,26 @@ c.globalAlpha=1;c.drawImage(wet,0,0,out.width,out.height)
 let a=document.createElement('a');a.href=out.toDataURL();a.download='서울어린이대공원.png';a.click()}
 let prev=performance.now(),last=-1
 const dayChoice=$('#rideDay'),rideInfo=$('#rideInfo'),rideState=$('#rideState')
+// Keep the four seats in a stable order when hours, weather or the rider change.
+const rideArt={
+ 2:'<path d="M5 23V12m8 11V6m8 17v-7m8 7v-8m8 8V9M2 23h38"/><path stroke="#c04f37" stroke-width="2.6" d="M2 17Q12-5 21 13T40 6"/><path fill="#ea8558" stroke="none" d="m21 6 6 6-3 3-6-6z"/>',
+ 6:'<path d="M10 23 21 3l11 20M21 3v17"/><path fill="#ea865f" stroke="#a64936" d="M4 11q13 9 33 4-17 17-33-4Z"/><path fill="#eab149" stroke="none" d="M22 3h10l-3 3 3 3H22Z"/>',
+ 7:'<path d="M21 2v20M9 10v12m24-12v12M5 23h32"/><path fill="#ef9760" stroke="#b9513b" d="M4 10 21 3l17 7z"/><path stroke="#b9513b" stroke-width="3" d="M15 16h10l2-3 2 1"/><path d="m15 16-2 3m11-3 2 3"/>',
+ 9:'<path d="M21 7v16m-5 0h10M11 8 5 18m11-10-4 13M31 8l6 10M26 8l4 13"/><path stroke="#377997" fill="#80bad0" d="M7 8Q21-3 35 8Z"/><path stroke="#ce5839" stroke-width="3" d="M3 18h4m3 3h4m14 0h4m3-3h4"/>'
+}
+const rideTiles=new Map()
+for(const id of rides){
+ const tile=document.createElement('button')
+ tile.innerHTML='<svg aria-hidden="true" viewBox="0 0 42 26">'+rideArt[id]+'</svg><b>'+tours[id]+'</b><small></small>'
+ tile.onclick=()=>{if(mode===id)visit(4);else enter(id);updateRides(0)}
+ $('#rideChoices').append(tile)
+ rideTiles.set(id,tile)
+}
+$('#rideStart').onclick=()=>{
+ minutes=hours.start;lighting()
+ if(paused)$('#pause').click()
+ updateRides(0)
+}
 let calendarDay=-1,hours,lastRideStatus='',rideTime=0
 const hhmm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
 function setHours(){
@@ -1127,15 +1147,22 @@ function updateRides(dt){
  const show=!photo&&((mode===-1&&view===4)||rides.includes(mode))
  if(rideInfo.hidden===show)rideInfo.hidden=!show
  const left=hours.end-minutes
- const label=!open?(minutes<hours.start?'개장 전':'운영 종료'):!outdoor?'우천 · 목마와 그네만 운행':left<=5?'곧 마감':'운행 중'
- if(label!==lastRideStatus){
-  lastRideStatus=label
+ const label=!open?(minutes<hours.start?'개장 전':'운영 종료'):!outdoor?'일부 운행':left<=5?'곧 마감':'운행 중'
+ const status=label+':'+(rides.includes(mode)?mode:-1)
+ if(status!==lastRideStatus){
+  lastRideStatus=status
+  $('#rideStart').hidden=open
+  $('#rideStart').textContent='개장 시각으로 이동 · '+hhmm(hours.start)
   rideState.textContent=label+'  '+hhmm(hours.start)+'–'+hhmm(hours.end)
   rideInfo.dataset.open=String(open)
   for(let [id,b] of rideButtons){
    let reason=!open?label:!operates(hours,minutes,weather,id)?'우천 휴무':''
    b.textContent=tours[id]+(reason?' · '+reason:'')
    b.classList.toggle('offRide',!!reason)
+   const tile=rideTiles.get(id)
+   tile.disabled=!!reason
+   tile.setAttribute('aria-pressed',String(mode===id))
+   tile.querySelector('small').textContent=reason||(mode===id?'내리기':'탑승 →')
   }
  }
  nightLights[1].visible=nightLights[2].visible=open&&nightLights[3].visible

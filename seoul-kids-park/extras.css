@@ -364,3 +364,38 @@ body:is([data-weather="2"],[data-weather="3"]) #climate svg{stroke:#44769b}
 #env #lap.active{background:#d6efa9;color:#17473a}
 #env #lap.active svg{stroke:#17473a;fill:#17473a}
 @media(max-width:700px){#env{padding:12px}#controls #climate{gap:5px}#climate svg{width:17px}}
+
+/* Direct ride selection */
+#rideInfo{flex-direction:column;gap:7px;padding:7px;border-radius:23px;max-width:96vw;bottom:92px;background:#113831f5;z-index:2}
+.rideHours{display:flex;align-items:center;justify-content:space-between;width:100%;gap:9px;padding-right:8px}
+#rideChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(392px,calc(96vw - 14px));gap:5px}
+#rideChoices button{height:84px;flex-direction:column;gap:3px;padding:0;border-radius:16px;background:#fffdf5;color:#163d32}
+#rideChoices svg{width:42px;height:26px;stroke:#31574d;stroke-width:1.65;fill:none}
+#rideChoices b{font-size:13px;letter-spacing:-.04em}
+#rideChoices small{margin:0;font:600 11px system-ui;letter-spacing:-.03em;color:#397053}
+#rideChoices button:hover:not(:disabled){background:#e8f4da}
+#rideChoices button[aria-pressed=true]{background:#d4f2ae}
+#rideChoices button:disabled{background:#e1e7df;color:#53645c;cursor:default}
+#rideChoices button:disabled svg{filter:grayscale(1);opacity:.65}
+#rideChoices button:disabled small{color:#695444}
+#rideStart{height:35px;width:100%;font-size:13px;color:#163d32;background:#d4f2ae}
+#rideInfo button:focus-visible{outline:2px solid #aff290;outline-offset:1px}
+body:has(#panel:not([hidden]),#places:not([hidden]),#runner:not([hidden]),#env:not([hidden])) #rideInfo{display:none}
+@media(max-width:700px){
+ #rideInfo{bottom:153px;left:3%;transform:none;max-width:calc(94vw - 51px);border-radius:19px}
+ #rideChoices{width:min(350px,calc(94vw - 65px));gap:3px}
+ #rideChoices button{height:74px;border-radius:13px}
+ #rideChoices b{font-size:clamp(10px,2.85vw,12px)}
+ #rideChoices small{font-size:10px}
+ #rideChoices svg{width:36px;height:23px}
+ .rideHours{gap:4px;font-size:11px;padding-right:3px}
+}
+@media(max-width:375px){.rideHours{flex-direction:column;padding:0}#rideDay{padding-block:5px}}
+@media(max-height:620px) and (min-width:600px){
+ #rideInfo{bottom:76px;left:auto;right:2%;transform:none;max-width:46vw}
+ #rideChoices{width:min(330px,calc(46vw - 14px))}
+ #rideChoices button{height:56px;gap:1px}
+ #rideChoices svg{display:none}
+ #rideChoices b{font-size:11px}
+ .rideHours{font-size:10px}
+}

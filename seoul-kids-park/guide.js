@@ -88,7 +88,6 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
  function update(view,mode,watching,match){
   let kind=view===17&&mode===-1?match:''
   if(mode===-1&&view===1)kind='gate'
-  if(mode===-1&&view===4)kind='rides'
   if(mode===11||mode===5||mode===1||mode===0)kind='walk'
   if(view===3&&[-1,4,8].includes(mode))kind=!zooOpen()?'rest':mode===4?'hunt':watching?'follow':'zoo'
   const key=kind+':'+mode+':'+(watching?.type??'')
@@ -107,11 +106,6 @@ export function guide({$,enter,visit,observe,zooOpen,animalNames,tours,rideButto
   if(kind==='dark'){note('해가 지면 경기를 쉬어요');add('오전 10시로 이동',clockToZoo)}
   if(kind==='game'){note('5대5 미니 축구 · 60초');add('직접 뛰기 →',join)}
   if(kind==='gate'){note('정문에서 출발해 보세요');add('눈높이 산책',modeFn(11));add('자유 산책',modeFn(5))}
-  if(kind==='rides')add('놀이기구 고르기',()=>{
-   if(panel.hidden)$('#tour').click()
-   expand(true)
-   all.querySelectorAll('h3')[2].scrollIntoView({block:'start'})
-  })
   if(walking){
    for(const i of [5,11,1,0]){
     const b=add(tours[i],()=>{if(b.getAttribute('aria-pressed')!=='true'){enter(i);update(view,i,null,match)}})

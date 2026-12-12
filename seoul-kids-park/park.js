@@ -738,7 +738,7 @@ skyColor='#'+top.getHexString()
 scene.fog.color.copy(bottom);document.body.style.background='linear-gradient(#'+top.getHexString()+',#'+bottom.getHexString()+' 80%)';document.body.classList.toggle('night',f<.45)
 lightHomes();glow.color.set(f<.6?0xffdd68:0xfff4da);mist.color.set(f<.6?0x7aebff:0xa8d2d8)}
 lighting();$('#hour').oninput=e=>{minutes=+e.target.value;lighting()}
-$('#pause').innerHTML=icon('정지');$('#pause').onclick=()=>{paused=!paused;$('#pause').innerHTML=icon(paused?'재생':'정지');$('#pause').title=paused?'재생':'일시정지';soundTrack()}
+$('#pause').innerHTML=icon('정지');$('#pause').onclick=()=>{if(mode===3)tickRun();paused=!paused;$('#pause').innerHTML=icon(paused?'재생':'정지');$('#pause').title=paused?'재생':'일시정지';soundTrack()}
 $('#speed').onclick=()=>{speed=speed===4?1:speed*2;$('#speed').textContent=speed+'×'}
 $('#save').innerHTML=icon('저장')
 const song=$('#waltz'),player=$('#player'),gain=$('#gain')
@@ -850,7 +850,7 @@ if(i===4||i===8){go(3);found.clear();if(i===4)hunt();else $('#msg').textContent=
 if(i===10){walking.set(-21.93,1.26,13.85);heading=Math.PI+.025;pitch=-.39;$('#msg').textContent='나무다리 · 끌어서 둘러보고 수면을 눌러 보세요'}
 if(i===11){heading=0;pitch=-.05;$('#msg').textContent='자동으로 걸어요 · 화면을 끌어 둘러보세요'}
 if(i===5){walking.set(-46,.68,2);heading=1.82;pitch=0;pad.hidden=false;$('#msg').textContent='WASD 또는 조이스틱으로 이동 · 화면을 끌어 둘러보기'}
-if(i===3){runMeters=runSeconds=0;document.body.classList.add('running');$('#stats').hidden=false;$('#msg').hidden=true;showRun()}
+if(i===3){people.forEach(person=>person.lastRun=0);runMeters=runSeconds=steps=0;runStamp=performance.now();document.body.classList.add('running');$('#stats').hidden=false;$('#msg').hidden=true;showRun()}
 
 if(paused)$('#pause').click()}
 const rideButtons=new Map()
@@ -861,7 +861,23 @@ $('#tour').setAttribute('aria-controls','panel')
 $('#explore').setAttribute('aria-controls','places')
 $('#bridge').onclick=()=>enter(10)
 function clock(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
-const pace=$('#pace'),len=runLength/1000
+const pace=$('#pace'),dial=$('#liveDial'),len=runLength/1000
+// Integrate to each input boundary using the previous pace, independent of the park clock.
+let secondsPerKm=330,runStamp=0,steps=0,tabHidden=document.hidden
+function tickRun(){
+ const now=performance.now(),seconds=(now-runStamp)/1000
+ runStamp=now
+ if(paused||tabHidden)return
+ const mps=1000/secondsPerKm
+ runMeters+=seconds*mps
+ runSeconds+=seconds
+ steps+=seconds*(129+13*mps)/60
+}
+document.addEventListener('visibilitychange',()=>{
+ if(mode===3)tickRun()
+ tabHidden=document.hidden
+})
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const course=loop.getSpacedPoints(120).map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+p.z.toFixed(2)).join('')+'Z'
 document.querySelectorAll('.route').forEach(el=>el.innerHTML='<path d="'+course+'" stroke="#ffffff38" stroke-width="6"/><path d="'+course+'" stroke="#ceefa1" stroke-width="1.65"/><circle cx="-31" cy="2" r="3" fill="#f49055" stroke="white" stroke-width="1.3"/>')
 $('#courseLength').textContent='한 바퀴 약 '+len.toFixed(2)+' km · 모형 기준'
@@ -871,19 +887,27 @@ $('#runOpen').onclick=openPace;$('#cancelRun').onclick=()=>$('#runner').hidden=t
 $('#startRun').onclick=()=>enter(3)
 let presets=buttons('#presets','4:30 5:00 5:30 6:00',i=>setPace(270+i*30))
 function setPace(n){
+if(mode===3)tickRun()
 pace.value=n
 let v=Number(pace.value),s=clock(v),frac=(v-180)/4.2+'%'
+secondsPerKm=v
+dial.value=v
+const kmh=(3600/v).toFixed(1)+' km/h'
+$('#velocity').textContent=kmh
+dial.setAttribute('aria-valuetext',s+' /km · '+kmh)
+dial.style.setProperty('--fill',frac)
 pace.style.background='linear-gradient(to right,#416851 '+frac+',#dce5da '+frac+')'
 $('#paceValue').textContent=$('#livePace').textContent=s
-$('#estimate').textContent='한 바퀴 '+clock(Math.round(v*len))
+$('#estimate').textContent=kmh+' · 한 바퀴 '+clock(Math.round(v*len))
 pace.setAttribute('aria-valuetext',Math.floor(v/60)+'분 '+(v%60)+'초')
 mark(presets,(v-270)/30)}
+dial.oninput=()=>setPace(+dial.value)
 pace.oninput=()=>setPace(+pace.value)
 document.querySelectorAll('[data-adjust]').forEach(b=>b.onclick=()=>setPace(+pace.value+Number(b.dataset.adjust)))
 setPace(330)
 $('#runPause').onclick=()=>$('#pause').click()
 function showRun(){
-$('#meters').textContent=(runMeters/1000).toFixed(2)
+$('#meters').textContent=Math.floor(runMeters).toLocaleString("ko-KR")
 $('#elapsed').textContent=clock(runSeconds)
 $('#lapCount').textContent=(Math.floor(runMeters/runLength)+1)+'바퀴째'
 let dot=$('#stats circle'),loc=loop.getPointAt(runMeters/runLength%1)
@@ -949,14 +973,19 @@ let eye=mode===6?V(0,-2.64,0):mode===7?V(0,1.25,0):V(0,-2.65,0)
 let target=eye.clone().add(mode===6?V(5,-1,0):mode===7?V(0,-.65,-3):V(0,-.73,-3))
 cam.position.copy(seat.localToWorld(eye));orbit.target.copy(seat.localToWorld(target));cam.lookAt(orbit.target);return}
 if(mode<0||mode===4||mode===8)return
-if(mode===3){
-runSeconds+=dt;runMeters+=dt*1000/Number($('#pace').value)
-showRun()}
+if(mode===3)showRun()
 let c=[walk,walk,rail,loop][mode],u=mode===2?ride:mode===3?(runMeters/runLength)%1:Math.min(.999,elapsed/[70,105][mode])
 let eye=c.getPointAt(u),to=c.getPointAt(mode===2||mode===3?(u+(mode===3?.014:.034))%1:Math.min(1,u+.029)),d=c.getTangentAt(u)
 if(mode===0){eye.addScaledVector(d,-10);eye.y+=12;to.y+=1.6}
 else if(mode===2){eye.y+=2.3;eye.addScaledVector(d,1.06);to.y+=1.53;to.addScaledVector(d,1.06)}
-else {eye.y+=mode===1?.52:.79+.018*sin(t*16);to.y=eye.y}
+else if(mode===3){
+ // Aim slightly down the path. Keep the horizon stable as stride frequency changes.
+ const bounce=reduceMotion.matches?0:.008+.003*(1000/secondsPerKm)
+ eye.y+=.58+bounce*sin(tau*steps)
+ eye.addScaledVector(V(-d.z,0,d.x),.26+bounce*sin(pi*steps))
+ to.y=eye.y-.21
+ to.addScaledVector(V(-d.z,0,d.x),.26)
+}else {eye.y+=.52;to.y=eye.y}
 cam.position.copy(eye);cam.lookAt(to);orbit.target.copy(to)
 if((mode===0&&elapsed>=70)||(mode===1&&elapsed>=105)){quit();go(12)}}
 let previousFov=20
@@ -1028,7 +1057,8 @@ function updateRides(dt){
  for(let p of cars)for(let passenger of p.children.slice(2))passenger.visible=outdoor
 }
 function frame(now){
-let dt=Math.max(0,Math.min(.15,(now-prev)/1000))*(paused?0:speed);prev=now;t+=dt;elapsed+=dt;minutes=(minutes+dt*(lap?12:.25))%1440
+if(mode===3)tickRun()
+let dt=Math.max(0,Math.min(.15,(now-prev)/1000))*(paused?0:mode===3?1:speed);prev=now;t+=dt;elapsed+=dt;minutes=(minutes+dt*(lap?12:.25))%1440
 if(Math.floor(minutes)!==last){last=Math.floor(minutes);lighting()}
 updateRides(dt)
 const waves=departures(minutes,hours.end)
@@ -1060,7 +1090,14 @@ birds.forEach((b,i)=>{let a=t*.19+i*.076;b.visible=day&&weather!==2;b.position.s
 people.forEach(({p,c,start,rate,legs,side},i)=>{const family=i>=84&&i<90,school=i>=90
 p.visible=minutes>315&&minutes<1320&&((day||i%4===0)&&(weather!==2||i%3===0))&&
  (school?!hours.holiday&&minutes>=570&&minutes<750&&weather!==2:family?minutes>=630&&minutes<1050&&weather!==2:minutes<480?i%5===0:minutes<600||minutes>1140?i%2===0:hours.holiday||i%3!==0);
-orient(p,c,(start+t*rate)%1);p.translateX(side);if(!legs.length||!p.visible)return
+// Preserve positions when switching modes. On the running course, walkers
+// cover 1.1–1.5 m/s and joggers 2.6–3.4 m/s at the same scale as the player.
+const onCourse=mode===3&&c===loop
+const mps=(rate>.005?2.6:1.1)+(i%5)*.1+(rate>.005?(i%3)*.4:0)
+const delta=onCourse?runSeconds-(people[i].lastRun??0):dt
+people[i].lastRun=mode===3?runSeconds:0
+people[i].progress=((people[i].progress??start)+delta*(onCourse?mps/runLength:rate))%1
+orient(p,c,people[i].progress);p.translateX(onCourse ? .28+side*.55 : side);if(!legs.length||!p.visible)return
 let stride=sin(t*(rate>.005?10:6.8)+i)*.45
 legs[0].rotation.x=stride;legs[1].rotation.x=-stride
 p.position.y+=.024*Math.abs(stride)

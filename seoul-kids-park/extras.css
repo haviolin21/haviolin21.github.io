@@ -1,0 +1,79 @@
+:root{--pine:#193f37;--lime:#cdeb9b;--paper:#fffef8}
+header,body:not(.closeup) header{padding:12px 18px;background:#fffefaef;border-radius:20px;box-shadow:0 5px 22px #21362e20;text-shadow:none}
+body.night header,body.night small{color:#233f38}
+header h1{font-size:26px}header small{font-size:10px;margin-top:4px}
+#runOpen{height:40px;width:auto;padding:0 15px;color:white;background:var(--pine)}
+#runOpen svg{width:19px;height:19px;stroke:var(--lime)}
+footer{top:116px;gap:7px}
+#runner,#stats,#player{position:absolute;z-index:5;box-shadow:0 10px 40px #11241c35;backdrop-filter:blur(20px);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#runner{left:2.7%;top:168px;width:min(332px,94vw);background:var(--paper);border-radius:25px;overflow:auto;max-height:calc(100dvh - 196px);color:var(--pine);scrollbar-width:thin}
+#course{position:relative;background:linear-gradient(120deg,#123b33,#316550);border-radius:24px 24px 0 0;overflow:hidden;padding:20px;color:#fff;height:128px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#course .route{position:absolute;right:11px;bottom:10px;width:129px;height:85px;transform:rotate(-13deg)}
+.route{stroke-width:2;fill:none;overflow:visible}
+#course h2{font-size:21px;margin:7px 0 8px;letter-spacing:-.05em}
+#course span{color:#dbeddb;font-size:13px}
+#course strong{font-size:11px;letter-spacing:.16em;color:var(--lime)}
+#course button{position:absolute;right:8px;top:7px;width:30px;height:30px;background:#ffffff1c;color:white;font-size:20px;font-weight:400}
+#paceBody{padding:20px 21px 21px}
+#paceBody label{display:flex;align-items:baseline;justify-content:space-between;font-weight:700;font-size:14px}
+#estimate{font-weight:500;color:#61756d;font-size:13px}
+#paceDial{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
+#paceDial button,#stats button{border-radius:50%;width:37px;height:37px;padding:0;background:#ebf0e8;font:500 23px system-ui}
+#paceDial button:hover,#presets button:hover{background:#d7e9cd}
+#paceValue{font-size:43px;letter-spacing:-.055em;font-weight:720;line-height:1.22}
+#paceDial em{font-size:14px;color:#627469;font-style:normal;margin-left:5px}
+#pace{display:block;width:100%;margin:14px auto 0;height:6px;border-radius:10px;appearance:none;cursor:ew-resize;accent-color:var(--pine)}
+#pace::-webkit-slider-thumb{appearance:none;height:18px;width:18px;border-radius:50%;background:var(--pine);border:3px solid white;box-shadow:0 1px 6px #1a483844}
+#rangeLabels{display:flex;justify-content:space-between;color:#71837a;font-size:12px;margin:10px 0 14px}
+#presets{display:flex;gap:6px}#presets button{flex:1;border:1px solid #dde4dc;font-size:14px;height:34px;padding:0;font-weight:550}
+#presets button.active{background:#e6f2da;border-color:#8bb672;color:var(--pine)}
+#startRun{width:100%;margin-top:17px;background:var(--pine);color:white;font-size:15px;height:46px}
+#startRun:hover,#runOpen:hover{background:#2a5c4a}
+#stats,#player{display:flex;align-items:center;bottom:30px;left:50%;transform:translateX(-50%);border-radius:25px;background:#102f29eb;color:white;padding:14px 20px;gap:20px;width:max-content}
+#stats .route{width:80px;height:54px}
+#stats .metric{display:grid;gap:2px;justify-items:center;font-size:12px;color:#c1d5cd;white-space:nowrap}
+#stats b{font-size:24px;line-height:1.17;color:#fff;letter-spacing:-.03em}
+#stats button{color:white;background:#ffffff1c;width:31px;height:31px;font-size:19px}
+#stats #runPause,#player #musicSwitch{width:41px;height:41px;color:var(--pine);background:var(--lime);padding:0}
+#stats .step{display:flex;align-items:center;gap:10px;padding:0 17px;border-right:1px solid #ffffff32;border-left:1px solid #ffffff32}
+#stats #livePace{color:var(--lime)}
+#stats #lapCount{font-size:11px;text-align:center;color:var(--lime)}
+body.running :is(nav,aside,#msg,#runOpen,#explore,#clock){display:none!important}
+body.running footer{top:118px;bottom:auto}
+#player{bottom:99px;padding:10px 15px;gap:14px;max-width:96%;font-size:14px}
+#player b{display:block;font-size:14px}#player span{display:block;color:#bfdbca;font-size:12px;margin-top:3px}
+#player input{width:86px;accent-color:var(--lime)}
+#player #volMute{color:white;padding:0;width:23px}
+#player button:hover,#stats button:hover{background:#ffffff38}
+#player i{display:inline-block;height:15px;width:3px;background:var(--lime);border-radius:3px;animation:level .65s ease-in-out infinite alternate;transform-origin:bottom}
+#player i:nth-child(2){animation-delay:-.5s;height:20px}#player i:nth-child(3){animation-delay:-.24s;height:12px}
+#player.still i{animation-play-state:paused;transform:scaleY(.3)}
+@keyframes level{from{transform:scaleY(.22)}to{transform:scaleY(1)}}
+body.capturing :is(#stats,#player,#runner){display:none!important}
+@media(max-width:700px){
+header,body:not(.closeup) header{padding:8px 13px;top:8px;left:4%}header h1{font-size:21px}header small{font-size:9px}
+footer{top:auto;bottom:84px;gap:5px;left:3%}
+#tour,#explore,#runOpen{font-size:13px;padding:0 10px;min-width:0;gap:4px}
+#tour svg,#runOpen svg{width:16px}
+aside{bottom:139px}
+#runner{top:auto;bottom:134px;max-height:calc(100dvh - 150px);left:3%}
+#stats{width:96%;justify-content:space-between;gap:4px;padding:13px 10px;bottom:18px}
+#stats .step{padding:0 6px;gap:4px;border:none}
+#stats .route{width:48px;height:33px}
+#stats b{font-size:18px}#stats .metric{font-size:11px}
+#stats button{width:24px;height:24px}#stats #runPause{width:32px;height:32px}
+body.running footer{top:auto;bottom:110px}
+#player{bottom:136px;padding:9px 12px;gap:9px;left:3%;transform:none;max-width:80%;font-size:12px}
+#player input{width:48px}#player b{font-size:13px}#player span{font-size:11px}
+body.playing aside{bottom:215px}
+}
+@media(max-width:380px){#stats .route,#player .equalizer{display:none}#stats #lapCount{writing-mode:vertical-lr}}
+@media(max-height:620px){#runner{top:3vh;max-height:94vh;bottom:auto;left:50%;transform:translateX(-50%)}#course{height:84px}#course .route{height:57px}#paceBody{padding:12px 17px}#stats{bottom:10px}#player{bottom:73px}footer{bottom:75px;top:auto}}
+#pondHint{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;color:white;background:#113831da;padding:10px 17px;font-size:14px;font-weight:650;pointer-events:none;border-radius:24px;backdrop-filter:blur(10px)}
+#pondHint span{border-left:1px solid #ffffff55;padding-left:12px;font-size:13px;color:#e5f1dd;font-weight:450}
+body.capturing #pondHint{display:none!important}
+@media(max-width:700px){#pondHint{bottom:141px}}
+#pondHint{padding:5px 5px 5px 16px;z-index:1}
+#bridge{pointer-events:auto;padding:0 14px;height:34px;border-radius:20px;background:#fff9e8;color:#245044;font-size:13px;font-weight:650}
+#bridge:hover{background:#d8f1db}
+@media(max-width:480px){#pondHint{font-size:0;gap:6px;padding-left:6px}#pondHint span{border:0;padding:0 5px}}
